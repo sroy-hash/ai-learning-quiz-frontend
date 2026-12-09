@@ -1,114 +1,123 @@
-# AI Learning & Quiz Platform — Frontend
+# AI Learning & Quiz Platform — Frontend Repository
 
-## Project Overview
+## Repository Purpose
 
-Frontend web application foundation for the AI Learning & Quiz Platform, built with Next.js App Router, React, and TypeScript (using plain CSS without Tailwind CSS), along with an API client layer and multi-stage non-root Docker setup.
+This repository is an **infrastructure-ready DevOps starter codebase** for the **AI Learning & Quiz Platform** frontend.
 
-## Technology Stack
+> **Responsibility Split:**
+> - **DevOps:** Provides repository layout, Docker/Compose templates, environment templates, CI workflow foundation, and branching/onboarding guidelines.
+> - **Frontend Developers:** Responsible for implementing all application code—Next.js App Router pages, UI components, hooks, API client services, TypeScript types, and stylesheets (without Tailwind CSS).
 
-- **Framework:** Next.js 14 (App Router)
-- **UI Library:** React 18
-- **Language:** TypeScript (strict mode)
-- **Styling:** Global CSS (`src/styles/globals.css`)
-- **Linting:** ESLint (`eslint-config-next`)
-- **Containers:** Docker (multi-stage non-root image listening on `0.0.0.0:3000`)
-- **CI:** GitHub Actions (ESLint, TypeScript check, Next.js build, Docker build)
+## Planned Technology Stack (Developer Implementation)
 
-## Installation
+- **Framework:** Next.js (App Router)
+- **UI Library:** React
+- **Language:** TypeScript
+- **Styling:** CSS / CSS Modules (do **not** introduce Tailwind CSS)
+- **Containers:** Docker & Docker Compose
+- **CI:** GitHub Actions
 
-```bash
-npm install
+## Repository Structure
+
+```text
+ai-learning-quiz-frontend/
+├── .github/workflows/ci.yml   # CI foundation (hygiene active; app checks pending developer code)
+├── src/
+│   ├── app/                   # Next.js App Router routes/layouts (to be implemented)
+│   ├── components/            # Reusable UI components (to be implemented)
+│   ├── hooks/                 # Custom React hooks (to be implemented)
+│   ├── services/              # Backend API integration services (to be implemented)
+│   ├── lib/                   # Shared utilities & API client setup (to be implemented)
+│   ├── types/                 # TypeScript types & interfaces (to be implemented)
+│   └── styles/                # Global/component stylesheets (to be implemented; no Tailwind CSS)
+├── public/                    # Static public assets
+├── Dockerfile                 # Multi-stage template (pending developer integration)
+├── docker-compose.yml         # Container template (pending developer integration)
+├── .env.example               # Base environment variable template
+├── .env.dev.example           # DEV template (placeholders only)
+├── .env.staging.example       # STAGING template (placeholders only)
+├── .env.prod.example          # PROD/DEMO template (placeholders only)
+├── .gitignore
+├── .dockerignore
+└── README.md
 ```
 
-## Environment Setup
+## Required Tools & Prerequisites
 
-Configuration templates are provided for each environment (safe placeholders only—never commit `.env` files):
+- **Git** (2.30+)
+- **SSH access** configured for GitHub (`git@github.com`)
+- **Node.js 20 LTS** & **npm**
+- **Docker** & **Docker Compose** (v2)
 
-- `.env.example` — Base local template
-- `.env.dev.example` — `DEV` environment template
-- `.env.staging.example` — `STAGING` environment template
-- `.env.prod.example` — `PROD/DEMO` environment template
+## Environment Variable Configuration
 
-Copy `.env.example` to `.env.local` (or `.env`) for local development:
+Environment templates contain **safe placeholders only**—never commit `.env` files or secrets.
 
-```bash
-cp .env.example .env.local
-```
+1. Copy the base template for local development:
+   ```bash
+   cp .env.example .env.local
+   ```
+2. Update `NEXT_PUBLIC_API_BASE_URL` and related variables to point to your local backend.
+3. Environment-specific templates are also available: `.env.dev.example`, `.env.staging.example`, and `.env.prod.example`.
 
-## Docker Commands
+## Docker Usage
 
-Build and run the production container (listens on `0.0.0.0:3000`):
+`Dockerfile` and `docker-compose.yml` are **templates pending developer integration**. Once developers add `package.json`, `next.config.*` (with `output: "standalone"`), and application source files:
 
-```bash
-docker build -t ai-learning-quiz-frontend:latest .
-docker run --rm -p 3000:3000 --env-file .env.local ai-learning-quiz-frontend:latest
-```
+1. Uncomment the dependency, build, and runtime steps in `Dockerfile` and `docker-compose.yml`.
+2. Uncomment the build/lint/Docker jobs in `.github/workflows/ci.yml`.
+3. Build and run with Docker Compose:
+   ```bash
+   docker compose up --build -d
+   ```
 
-## Application Startup
+## Branching Strategy
 
-Start the development server (listens on `0.0.0.0:3000`):
+- **`main`** — Stable integration branch. No direct feature commits.
+- **`frontend/feature-name`** — New frontend features (e.g., `frontend/quiz-player`).
+- **`frontend/bugfix-name`** — Frontend bug fixes (e.g., `frontend/fix-auth-redirect`).
 
-```bash
-npm run dev
-```
+*(Backend branches follow `backend/feature-name` and `backend/bugfix-name` in the backend repository.)*
 
-Or run the production build locally:
+## Git Workflow & Developer Onboarding
 
-```bash
-npm run build
-npm run start
-```
-
-Available scripts:
-
-- `npm run lint` — Run ESLint
-- `npm run typecheck` — Run TypeScript type checking (`tsc --noEmit`)
-- `npm run build` — Build production Next.js bundle
-
-## Git Workflow & Collaboration
-
-### Clone Repository (SSH)
+### 1. Clone the Repository (SSH)
 
 ```bash
 git clone git@github.com:sroy-hash/ai-learning-quiz-frontend.git
 cd ai-learning-quiz-frontend
 ```
 
-### Branch Conventions
-
-- `main` — Default protected branch
-- `frontend/feature-name` — New frontend features
-- `frontend/bugfix-name` — Frontend bug fixes
-
-Create a new feature or bugfix branch from `main`:
+### 2. Create a Feature or Bugfix Branch
 
 ```bash
 git checkout main
 git pull origin main
-git checkout -b frontend/feature-name
+git checkout -b frontend/your-feature-name
 ```
 
-### Commit and Push
+### 3. Commit Conventions
+
+Use clear, descriptive commit messages (Conventional Commits recommended):
 
 ```bash
 git status
 git add <files>
-git commit -m "feat(frontend): describe your change"
-git push -u origin frontend/feature-name
+git commit -m "feat(frontend): initialize Next.js App Router scaffold"
 ```
 
-### Pull Request Instructions
+Common prefixes: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`.
 
-1. Push your `frontend/*` branch to GitHub.
-2. Open a Pull Request targeting `main` on GitHub (or via `gh pr create --base main`).
-3. Ensure the **Frontend CI** workflow passes (ESLint, TypeScript checks, Next.js build, Docker build).
-4. Request review and merge via PR—do not commit or push directly to `main`.
+### 4. Push Your Branch
 
-### Recommended Branch Protection (`main`)
+```bash
+git push -u origin frontend/your-feature-name
+```
 
-Configure on GitHub (`Settings -> Branches -> Branch protection rules`):
+### 5. Pull Request & Merge Workflow
 
-- Require a pull request before merging (at least 1 approval).
-- Require status checks to pass before merging (`Lint, Type Check, and Next.js Build`, `Build Docker Image`).
-- Require branches to be up to date before merging.
-- Disallow force pushes and branch deletions.
+1. Open a Pull Request on GitHub targeting `main` (e.g., `gh pr create --base main`).
+2. Describe the changes, UI/API impact, and any new environment variables added to `.env.example`.
+3. Ensure all GitHub Actions CI checks pass.
+4. Request peer review and merge via Pull Request (squash or merge commit per team agreement).
+5. Delete the merged feature branch after merge.
