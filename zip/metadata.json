@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Learn",
+  "description": "Learner portal for Python Async, GenAI Engineering, and RAG courses with interactive quizzes, assignment submissions, mastery tracking, and a grounded AI tutor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
