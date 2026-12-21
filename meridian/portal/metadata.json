@@ -1,6 +1,0 @@
-{
-  "name": "Meridian Learn — Trainer Portal",
-  "description": "Trainer dashboard, submission grading workspace, AI quality evaluation report, and profile management for Meridian Learn.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

@@ -1,0 +1,199 @@
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { ChevronLeft, LogOut, X } from 'lucide-react';
+import { getNavForRole, ROLE_LABELS, type NavItemConfig } from '@/constants/navigation';
+import { useAppData } from '@/context/AppDataContext';
+import { useAuth } from '@/context/AuthContext';
+import { Icon } from '@/components/common/Icon';
+
+interface SidebarProps {
+  collapsed: boolean;
+  onToggleCollapse: () => void;
+  mobile?: boolean;
+  onCloseMobile?: () => void;
+}
+
+export function Sidebar({ collapsed, onToggleCollapse, mobile = false, onCloseMobile }: SidebarProps) {
+  const { currentUser, logout } = useAuth();
+  const { data } = useAppData();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const role = currentUser?.role ?? 'learner';
+  const navItems = getNavForRole(role);
+  const isCollapsed = mobile ? false : collapsed;
+
+  const workspaceItems = navItems.filter((i) => !i.section || i.section === 'workspace');
+  const adminItems = navItems.filter((i) => i.section === 'admin');
+  const footerItems = navItems.filter((i) => i.section === 'footer');
+
+  const pendingAssignmentsCount = data.assignments.filter((a) => {
+    if (a.status === 'Draft') return false;
+    const sub = data.submissions.find((s) => s.assignmentId === a.id && s.learnerId === currentUser?.id);
+    return !sub;
+  }).length;
+  const pendingGradingCount = data.submissions.filter((s) => s.status === 'Submitted').length;
+  const draftQuizzesCount = data.quizzes.filter((q) => q.status === 'Draft').length;
+
+  const getBadge = (item: NavItemConfig) => {
+    if (item.badgeKey === 'pendingAssignments' && pendingAssignmentsCount > 0) return pendingAssignmentsCount;
+    if (item.badgeKey === 'pendingGrading' && pendingGradingCount > 0) return pendingGradingCount;
+    if (item.badgeKey === 'draftQuizzes' && draftQuizzesCount > 0) return draftQuizzesCount;
+    return undefined;
+  };
+
+  const isActiveItem = (item: NavItemConfig) => {
+    const cleanPath = item.path.split('?')[0];
+    if (item.path.includes('?tab=invitations')) {
+      return location.pathname === '/settings/team' && location.search.includes('tab=invitations');
+    }
+    if (cleanPath === '/settings/team' && location.search.includes('tab=invitations')) {
+      return false;
+    }
+    if (cleanPath === '/') return location.pathname === '/';
+    if (location.pathname === cleanPath) return true;
+    if (item.matchPrefixes) {
+      return item.matchPrefixes.some((prefix) => location.pathname.startsWith(prefix));
+    }
+    return false;
+  };
+
+  const renderLink = (item: NavItemConfig) => {
+    const active = isActiveItem(item);
+    const badge = getBadge(item);
+    return (
+      <NavLink
+        key={item.id}
+        to={item.path}
+        onClick={() => mobile && onCloseMobile?.()}
+        title={isCollapsed ? item.label : undefined}
+        className={`flex items-center gap-3 px-3 py-2 rounded font-label text-label-md transition-colors whitespace-nowrap ${
+          isCollapsed ? 'justify-center px-0' : ''
+        } ${
+          active
+            ? 'bg-primary text-on-primary shadow-sm'
+            : item.tintSecondary
+            ? 'text-secondary hover:bg-secondary-container/60'
+            : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+        }`}
+      >
+        <Icon name={item.icon} className="text-[20px] shrink-0" />
+        {!isCollapsed && (
+          <>
+            <span className="truncate flex-1">{item.label}</span>
+            {badge !== undefined && (
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[11px] font-label tabular-nums ${
+                  active
+                    ? 'bg-on-primary/20 text-on-primary'
+                    : 'bg-warning-container text-on-warning-container'
+                }`}
+              >
+                {badge}
+              </span>
+            )}
+          </>
+        )}
+      </NavLink>
+    );
+  };
+
+  return (
+    <div className="flex flex-col justify-between h-full">
+      <div className="flex flex-col gap-6 overflow-y-auto">
+        <div
+          className={`flex items-center pt-1 ${
+            isCollapsed ? 'flex-col gap-2.5 justify-center' : 'justify-between gap-2'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              navigate('/');
+              if (mobile) onCloseMobile?.();
+            }}
+            className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+          >
+            <span className="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <Icon name="school" className="text-[20px]" />
+            </span>
+            {!isCollapsed && (
+              <div className="min-w-0">
+                <span className="block font-headline text-title-md text-on-surface leading-tight truncate">
+                  Meridian Learn
+                </span>
+                <span className="block font-body text-[12px] text-on-surface-variant truncate">
+                  {ROLE_LABELS[role]}
+                </span>
+              </div>
+            )}
+          </button>
+
+          {mobile ? (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              aria-label="Close navigation menu"
+              className="w-8 h-8 rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-on-surface flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!isCollapsed}
+              className="w-7 h-7 rounded border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-outline flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <ChevronLeft
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  isCollapsed ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          )}
+        </div>
+
+        <nav aria-label="Primary navigation" className="flex flex-col gap-1">
+          {!isCollapsed && (
+            <span className="px-3 pb-1 font-label text-[11px] uppercase tracking-wider text-on-surface-variant">
+              Workspace
+            </span>
+          )}
+          {workspaceItems.map(renderLink)}
+        </nav>
+
+        {adminItems.length > 0 && (
+          <nav aria-label="Administration" className="flex flex-col gap-1">
+            {!isCollapsed && (
+              <span className="px-3 pb-1 font-label text-[11px] uppercase tracking-wider text-on-surface-variant">
+                Administration
+              </span>
+            )}
+            {adminItems.map(renderLink)}
+          </nav>
+        )}
+      </div>
+
+      <div className="pt-4 border-t border-outline-variant flex flex-col gap-1">
+        {footerItems.map(renderLink)}
+        <button
+          type="button"
+          onClick={() => {
+            if (mobile) onCloseMobile?.();
+            logout();
+            navigate('/login');
+          }}
+          title={isCollapsed ? 'Log out' : undefined}
+          className={`flex items-center gap-3 px-3 py-2 rounded font-label text-label-md text-on-surface-variant hover:bg-error-container hover:text-error cursor-pointer ${
+            isCollapsed ? 'justify-center px-0' : ''
+          }`}
+        >
+          <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+          {!isCollapsed && <span>Log out</span>}
+        </button>
+      </div>
+    </div>
+  );
+}

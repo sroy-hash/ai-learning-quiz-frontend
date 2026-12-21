@@ -1,0 +1,178 @@
+import React, { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AuthLayout } from '@/layouts/AuthLayout';
+import { Icon } from '@/components/common/Icon';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import { DEMO_ACCOUNTS } from '@/services/authService';
+
+export function Login() {
+  const { login } = useAuth();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? '/';
+
+  const [email, setEmail] = useState('sana@meridian.io');
+  const [password, setPassword] = useState('password123');
+  const [showPw, setShowPw] = useState(false);
+  const [error, setError] = useState('');
+  const [forgotMode, setForgotMode] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (forgotMode) {
+      if (!email.includes('@')) {
+        setError('Enter a valid work email address.');
+        return;
+      }
+      setError('');
+      showToast(`Password reset instructions sent to ${email}.`, 'success');
+      setForgotMode(false);
+      return;
+    }
+
+    const res = login(email, password);
+    if (!res.ok) {
+      setError(res.error ?? 'Unable to log in.');
+      return;
+    }
+    setError('');
+    navigate(from === '/login' || from === '/signup' ? '/' : from, { replace: true });
+  };
+
+  const quickLogin = (demoEmail: string, demoPassword: string, role: 'admin' | 'trainer' | 'learner') => {
+    setEmail(demoEmail);
+    setPassword(demoPassword);
+    const res = login(demoEmail, demoPassword, role);
+    if (res.ok) navigate('/', { replace: true });
+  };
+
+  return (
+    <AuthLayout backLabel="Back to Main page" backTo="/welcome" watermark>
+      <section className="w-full bg-surface-container-lowest/85 backdrop-blur-[2px] border border-outline-variant rounded-md p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg shadow-sm">
+        <header className="flex flex-col gap-gutter-xs">
+          <h1 className="font-headline text-headline-lg text-on-surface text-balance">
+            {forgotMode ? 'Reset your password' : 'Welcome back'}
+          </h1>
+          <p className="font-body text-body-md text-on-surface-variant text-pretty">
+            {forgotMode
+              ? 'Enter your work email and we will send password reset instructions.'
+              : 'Log in to access your courses, quizzes, and AI tutor.'}
+          </p>
+        </header>
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded bg-error-container text-on-error-container p-gutter-md flex items-start gap-gutter-sm"
+          >
+            <Icon name="error" className="text-title-md shrink-0" />
+            <p className="font-body text-body-sm">{error}</p>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md" noValidate>
+          <div className="flex flex-col gap-gutter-xs">
+            <label htmlFor="login-email" className="font-label text-label-md text-on-surface">
+              Work email
+            </label>
+            <input
+              id="login-email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@company.com"
+              className="w-full rounded border border-outline-variant bg-surface/75 text-on-surface px-gutter-md py-gutter-sm font-body text-body-md placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+            />
+          </div>
+
+          {!forgotMode && (
+            <div className="flex flex-col gap-gutter-xs">
+              <div className="flex items-center justify-between gap-gutter-sm">
+                <label htmlFor="login-password" className="font-label text-label-md text-on-surface">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setForgotMode(true)}
+                  className="font-label text-label-sm text-primary hover:underline cursor-pointer"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div className="relative">
+                <input
+                  id="login-password"
+                  type={showPw ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded border border-outline-variant bg-surface/75 text-on-surface pl-gutter-md pr-10 py-gutter-sm font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((s) => !s)}
+                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer"
+                >
+                  <Icon name={showPw ? 'visibility_off' : 'visibility'} className="text-[20px]" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="w-full rounded bg-primary text-on-primary py-2.5 px-gutter-md font-label text-label-lg hover:bg-on-primary-container cursor-pointer shadow-sm"
+          >
+            {forgotMode ? 'Send reset link' : 'Log in'}
+          </button>
+
+          {forgotMode && (
+            <button
+              type="button"
+              onClick={() => setForgotMode(false)}
+              className="font-label text-label-md text-on-surface-variant hover:text-primary cursor-pointer"
+            >
+              Back to log in
+            </button>
+          )}
+        </form>
+
+        {!forgotMode && (
+          <div className="pt-4 border-t border-outline-variant flex flex-col gap-2.5">
+            <p className="font-label text-label-sm text-on-surface-variant">
+              Quick demo sign-in (password: <code className="font-mono">password123</code>)
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.id}
+                  type="button"
+                  onClick={() => quickLogin(acc.email, acc.password, acc.role)}
+                  className="rounded border border-outline-variant bg-surface-container-low/60 hover:bg-primary-container hover:border-primary px-2 py-2 text-center cursor-pointer"
+                >
+                  <span className="block font-label text-label-sm text-on-surface">{acc.label}</span>
+                  <span className="block font-body text-[11px] text-on-surface-variant truncate">
+                    {acc.name.split(' ')[0]}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <p className="text-center font-body text-body-sm text-on-surface-variant">
+          New to Meridian Learn?{' '}
+          <Link to="/signup" className="font-label text-primary hover:underline">
+            Create an account
+          </Link>
+        </p>
+      </section>
+    </AuthLayout>
+  );
+}
