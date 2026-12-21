@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Learn",
+  "description": "AI Quiz & Assessment Platform for trainers and learners with course setup, material indexing, quiz generation, review, analytics, and assignments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
