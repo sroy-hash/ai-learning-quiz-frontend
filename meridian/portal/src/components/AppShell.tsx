@@ -165,6 +165,11 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </button>
               );
             })}
+            <a href="/assessments.html" title="Quiz Studio"
+              className={`flex items-center gap-gutter-sm py-gutter-sm rounded font-label text-label-md text-on-surface-variant hover:bg-surface-container-low ${collapsed ? 'justify-center' : 'px-gutter-md'}`}>
+              <ClipboardList className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
+              {!collapsed && <span>Quiz Studio</span>}
+            </a>
           </nav>
         </div>
 
@@ -245,7 +250,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             />
             <aside
               aria-label="Mobile trainer navigation"
-              className="meridian-surface-in relative z-10 w-64 max-w-[82vw] min-h-screen bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between p-gutter-lg"
+              className="meridian-surface-in relative z-10 w-64 max-w-[82vw] overflow-y-auto h-full bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between p-gutter-lg"
             >
               {renderSidebarContent(true)}
             </aside>

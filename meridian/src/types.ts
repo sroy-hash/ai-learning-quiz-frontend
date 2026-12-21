@@ -1,6 +1,5 @@
 export type RouteId =
   | 'dashboard'
-  | 'courses'
   | 'material'
   | 'topics'
   | 'learners'
@@ -11,9 +10,6 @@ export type RouteId =
   | 'quiz-result'
   | 'take-quiz'
   | 'assignments'
-  | 'grade'
-  | 'analytics'
-  | 'profile'
   | 'ai-tutor'
   | 'ai-quality';
 

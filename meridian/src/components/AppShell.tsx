@@ -17,7 +17,6 @@ interface AppShellProps {
 
 const NAV_ITEMS: Array<{ id: RouteId; label: string; icon: string; match: RouteId[] }> = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', match: ['dashboard'] },
-  { id: 'courses', label: 'My Courses', icon: 'school', match: ['courses'] },
   {
     id: 'material',
     label: 'Course Setup',
@@ -31,11 +30,8 @@ const NAV_ITEMS: Array<{ id: RouteId; label: string; icon: string; match: RouteI
     match: ['quizzes', 'generate-quiz', 'quiz-review-edit', 'quiz-results-trainer', 'quiz-result', 'take-quiz'],
   },
   { id: 'assignments', label: 'Assignments', icon: 'assignment', match: ['assignments'] },
-  { id: 'grade', label: 'Grading Queue', icon: 'grading', match: ['grade'] },
-  { id: 'analytics', label: 'Results & Analytics', icon: 'bar_chart', match: ['analytics'] },
   { id: 'ai-tutor', label: 'AI Tutor', icon: 'auto_awesome', match: ['ai-tutor'] },
   { id: 'ai-quality', label: 'AI Quality', icon: 'verified', match: ['ai-quality'] },
-  { id: 'profile', label: 'Trainer Profile', icon: 'account_circle', match: ['profile'] },
 ];
 
 export function AppShell({ children, breadcrumbs, headerRight, subHeader, activeNav }: AppShellProps) {
@@ -193,6 +189,11 @@ export function AppShell({ children, breadcrumbs, headerRight, subHeader, active
                   </button>
                 );
               })}
+              <a href="/" title="Trainer Portal"
+                className={`flex items-center gap-gutter-sm py-gutter-sm rounded font-label text-label-lg text-on-surface-variant hover:bg-surface-container-low ${collapsed ? 'justify-center' : 'px-gutter-md'}`}>
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">school</span>
+                {!collapsed && <span>Trainer Portal</span>}
+              </a>
             </nav>
           </div>
 
@@ -236,7 +237,7 @@ export function AppShell({ children, breadcrumbs, headerRight, subHeader, active
               onClick={() => setMobileMenuOpen(false)}
               aria-hidden="true"
             />
-            <aside className="relative z-10 w-72 max-w-[85vw] bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between p-gutter-lg meridian-surface-in">
+            <aside className="relative z-10 w-72 max-w-[85vw] overflow-y-auto bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between p-gutter-lg meridian-surface-in">
               <div className="flex flex-col gap-gutter-lg">
                 <div className="flex items-center justify-between gap-gutter-sm">
                   <button
@@ -298,6 +299,11 @@ export function AppShell({ children, breadcrumbs, headerRight, subHeader, active
                       </button>
                     );
                   })}
+                  <a href="/" title="Trainer Portal"
+                    className={`flex items-center gap-gutter-sm py-gutter-sm rounded font-label text-label-lg text-on-surface-variant hover:bg-surface-container-low ${'px-gutter-md'}`}>
+                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">school</span>
+                    <span>Trainer Portal</span>
+                  </a>
                 </nav>
               </div>
 
