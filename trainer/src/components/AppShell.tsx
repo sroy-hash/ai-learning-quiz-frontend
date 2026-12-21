@@ -17,6 +17,7 @@ interface AppShellProps {
 
 const NAV_ITEMS: Array<{ id: RouteId; label: string; icon: string; match: RouteId[] }> = [
   { id: 'dashboard', label: 'Dashboard', icon: 'dashboard', match: ['dashboard'] },
+  { id: 'courses', label: 'My Courses', icon: 'school', match: ['courses'] },
   {
     id: 'material',
     label: 'Course Setup',
@@ -30,8 +31,11 @@ const NAV_ITEMS: Array<{ id: RouteId; label: string; icon: string; match: RouteI
     match: ['quizzes', 'generate-quiz', 'quiz-review-edit', 'quiz-results-trainer', 'quiz-result', 'take-quiz'],
   },
   { id: 'assignments', label: 'Assignments', icon: 'assignment', match: ['assignments'] },
+  { id: 'grade', label: 'Grading Queue', icon: 'grading', match: ['grade'] },
+  { id: 'analytics', label: 'Results & Analytics', icon: 'bar_chart', match: ['analytics'] },
   { id: 'ai-tutor', label: 'AI Tutor', icon: 'auto_awesome', match: ['ai-tutor'] },
   { id: 'ai-quality', label: 'AI Quality', icon: 'verified', match: ['ai-quality'] },
+  { id: 'profile', label: 'Trainer Profile', icon: 'account_circle', match: ['profile'] },
 ];
 
 export function AppShell({ children, breadcrumbs, headerRight, subHeader, activeNav }: AppShellProps) {

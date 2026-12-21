@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../../stitch_trainer/src";
 
 @theme {
   --color-prussian-slate: #284B63;
