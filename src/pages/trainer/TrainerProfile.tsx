@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 
 export function TrainerProfile() {
-  const { currentUser, updateCurrentUser } = useAuth();
+  const { currentUser, updateCurrentUser, isReadOnly } = useAuth();
   const [name, setName] = useState(currentUser?.name ?? 'Rohan Mehta');
   const [designation, setDesignation] = useState(currentUser?.designation ?? 'Lead AI Curriculum Trainer');
   const [phone, setPhone] = useState(currentUser?.phone ?? '+91 98204 11420');
@@ -19,6 +19,7 @@ export function TrainerProfile() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isReadOnly) return;
     updateCurrentUser({ name, designation, phone, preferences: prefs });
   };
 
@@ -40,7 +41,9 @@ export function TrainerProfile() {
             <label htmlFor="tp-name" className="font-label text-label-sm text-on-surface-variant">Full Name</label>
             <input
               id="tp-name"
+              name="fullName"
               type="text"
+              autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
@@ -50,7 +53,9 @@ export function TrainerProfile() {
             <label htmlFor="tp-desig" className="font-label text-label-sm text-on-surface-variant">Designation</label>
             <input
               id="tp-desig"
+              name="designation"
               type="text"
+              autoComplete="organization-title"
               value={designation}
               onChange={(e) => setDesignation(e.target.value)}
               className="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
@@ -60,7 +65,9 @@ export function TrainerProfile() {
             <label htmlFor="tp-phone" className="font-label text-label-sm text-on-surface-variant">Phone</label>
             <input
               id="tp-phone"
-              type="text"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
@@ -78,8 +85,10 @@ export function TrainerProfile() {
               ['aiQualityReports', 'AI Quality evaluation summaries'],
             ] as const
           ).map(([key, label]) => (
-            <label key={key} className="flex items-center gap-2.5 font-body text-body-md text-on-surface cursor-pointer">
+            <label key={key} htmlFor={`tp-pref-${key}`} className="flex items-center gap-2.5 font-body text-body-md text-on-surface cursor-pointer">
               <input
+                id={`tp-pref-${key}`}
+                name={`pref-${key}`}
                 type="checkbox"
                 checked={prefs[key]}
                 onChange={(e) => setPrefs((p) => ({ ...p, [key]: e.target.checked }))}
@@ -93,6 +102,7 @@ export function TrainerProfile() {
         <div className="flex justify-end">
           <button
             type="submit"
+            disabled={isReadOnly}
             className="px-5 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container cursor-pointer"
           >
             Save profile &amp; preferences

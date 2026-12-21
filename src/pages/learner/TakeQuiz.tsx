@@ -8,36 +8,41 @@ import { useToast } from '@/context/ToastContext';
 export function TakeQuiz() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { data, submitQuizAttempt } = useAppData();
+  const { orgCourses, orgQuizzes, submitQuizAttempt, isReadOnly } = useAppData();
   const { currentUser } = useAuth();
   const { showToast } = useToast();
 
-  const quiz = data.quizzes.find((q) => q.id === id);
+  const quiz = orgQuizzes.find((q) => q.id === id);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [secondsElapsed, setSecondsElapsed] = useState(0);
 
   useEffect(() => {
+    if (isReadOnly) return;
     const timer = window.setInterval(() => setSecondsElapsed((s) => s + 1), 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [isReadOnly]);
 
   if (!quiz) {
     return (
       <div className="max-w-xl mx-auto py-16 px-4 text-center flex flex-col gap-3">
-        <h1 className="font-headline text-headline-md text-on-surface">Quiz not found</h1>
+        <h1 className="font-headline text-headline-md text-on-surface">Quiz not found in this organisation</h1>
         <Link to="/quizzes" className="font-label text-primary hover:underline">Back to Quizzes</Link>
       </div>
     );
   }
 
-  const course = data.courses.find((c) => c.id === quiz.courseId);
+  const course = orgCourses.find((c) => c.id === quiz.courseId);
   const question = quiz.questions[currentIdx];
   const answeredCount = Object.keys(answers).length;
   const mins = Math.floor(secondsElapsed / 60);
   const secs = String(secondsElapsed % 60).padStart(2, '0');
 
   const handleSubmit = () => {
+    if (isReadOnly) {
+      showToast('Read-only View As mode: quiz submission is disabled.', 'warning');
+      return;
+    }
     const detailed = quiz.questions.map((q) => {
       const pickedIdx = answers[q.id];
       const isCorrect = pickedIdx === q.correctIndex;
@@ -75,6 +80,7 @@ export function TakeQuiz() {
       answers: detailed,
     });
 
+    if (!attempt) return;
     showToast(`Quiz submitted! Score: ${scorePercent}%`, scorePercent >= 70 ? 'success' : 'warning');
     navigate(`/attempts/${attempt.id}`, { replace: true });
   };
@@ -184,6 +190,7 @@ export function TakeQuiz() {
             ) : (
               <button
                 type="button"
+                disabled={isReadOnly}
                 onClick={handleSubmit}
                 className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded bg-success text-on-success font-label text-label-md hover:opacity-90 cursor-pointer"
               >

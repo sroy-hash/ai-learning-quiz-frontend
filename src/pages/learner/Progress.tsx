@@ -4,9 +4,9 @@ import { useAppData } from '@/context/AppDataContext';
 import { useAuth } from '@/context/AuthContext';
 
 export function Progress() {
-  const { data } = useAppData();
+  const { orgAttempts, orgWeakTopics, orgStrongTopics } = useAppData();
   const { currentUser } = useAuth();
-  const myAttempts = data.attempts.filter((a) => a.userId === currentUser?.id);
+  const myAttempts = orgAttempts.filter((a) => a.userId === currentUser?.id);
   const overallAvg =
     myAttempts.length > 0
       ? Math.round(myAttempts.reduce((s, a) => s + a.scorePercent, 0) / myAttempts.length)
@@ -35,7 +35,12 @@ export function Progress() {
             <TrendingDown className="w-5 h-5 text-warning" />
             <h2 className="font-headline text-headline-sm text-on-surface">Topics Needing Attention</h2>
           </div>
-          {data.weakTopics.map((wt) => (
+          {orgWeakTopics.length === 0 ? (
+            <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-8 text-center font-body text-body-sm text-on-surface-variant">
+              No weak topics recorded in this organisation yet.
+            </div>
+          ) : (
+            orgWeakTopics.map((wt) => (
             <article
               key={wt.id}
               className="bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col gap-3"
@@ -78,7 +83,8 @@ export function Progress() {
                 </Link>
               </div>
             </article>
-          ))}
+          ))
+          )}
         </div>
 
         <div className="lg:col-span-5 flex flex-col gap-5">
@@ -88,17 +94,21 @@ export function Progress() {
               <h2 className="font-title text-title-md text-on-surface">Strong Topics</h2>
             </div>
             <div className="flex flex-col gap-3">
-              {data.strongTopics.map((st) => (
-                <div key={st.id} className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between text-body-sm">
-                    <span className="font-label text-on-surface">{st.name}</span>
-                    <span className="font-mono text-success tabular-nums">{st.mastery}%</span>
+              {orgStrongTopics.length === 0 ? (
+                <p className="font-body text-body-sm text-on-surface-variant">No topic mastery records yet.</p>
+              ) : (
+                orgStrongTopics.map((st) => (
+                  <div key={st.id} className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between text-body-sm">
+                      <span className="font-label text-on-surface">{st.name}</span>
+                      <span className="font-mono text-success tabular-nums">{st.mastery}%</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-surface-container overflow-hidden">
+                      <div className="h-full bg-success rounded-full" style={{ width: `${st.mastery}%` }} />
+                    </div>
                   </div>
-                  <div className="h-2 rounded-full bg-surface-container overflow-hidden">
-                    <div className="h-full bg-success rounded-full" style={{ width: `${st.mastery}%` }} />
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
 

@@ -57,8 +57,10 @@ export function AcceptInvitation() {
             <label htmlFor="invite-name" className="font-label text-label-md text-on-surface">Full name</label>
             <input
               id="invite-name"
+              name="fullName"
               type="text"
               required
+              autoComplete="name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Your full name"
@@ -72,8 +74,10 @@ export function AcceptInvitation() {
             </label>
             <input
               id="invite-password"
+              name="password"
               type="password"
               required
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded border border-outline-variant bg-surface/75 px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"

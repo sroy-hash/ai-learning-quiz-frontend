@@ -6,9 +6,9 @@ import { useAppData } from '@/context/AppDataContext';
 import { useAuth } from '@/context/AuthContext';
 
 export function CourseList() {
-  const { data, addCourse } = useAppData();
-  const { currentUser } = useAuth();
-  const role = currentUser?.role ?? 'learner';
+  const { orgCourses, addCourse, isReadOnly } = useAppData();
+  const { effectiveRole, currentUser } = useAuth();
+  const role = effectiveRole ?? 'learner';
   const isStaff = role === 'admin' || role === 'trainer';
 
   const [query, setQuery] = useState('');
@@ -16,7 +16,7 @@ export function CourseList() {
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
 
-  const filtered = data.courses.filter(
+  const filtered = orgCourses.filter(
     (c) =>
       c.title.toLowerCase().includes(query.toLowerCase()) ||
       c.code.toLowerCase().includes(query.toLowerCase()) ||
@@ -51,7 +51,7 @@ export function CourseList() {
               : 'Browse, create, and manage AI-enabled courses across your workspace.'}
           </p>
         </div>
-        {isStaff && (
+        {isStaff && !isReadOnly && (
           <button
             type="button"
             onClick={() => setShowCreate((s) => !s)}
@@ -72,6 +72,7 @@ export function CourseList() {
             <label htmlFor="nc-title" className="font-label text-label-sm text-on-surface-variant">Course title</label>
             <input
               id="nc-title"
+              name="courseTitle"
               type="text"
               required
               value={title}
@@ -84,6 +85,7 @@ export function CourseList() {
             <label htmlFor="nc-desc" className="font-label text-label-sm text-on-surface-variant">Description</label>
             <input
               id="nc-desc"
+              name="courseDescription"
               type="text"
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
@@ -105,7 +107,10 @@ export function CourseList() {
       <div className="relative max-w-md">
         <Search className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" />
         <input
+          id="course-search"
+          name="courseSearch"
           type="search"
+          aria-label="Search courses"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search courses by title, code, or topic..."

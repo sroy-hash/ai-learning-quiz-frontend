@@ -5,15 +5,17 @@ import { useAppData } from '@/context/AppDataContext';
 import { useAuth } from '@/context/AuthContext';
 
 export function NotificationCenter() {
-  const { data, markNotificationRead, markAllNotificationsRead } = useAppData();
-  const { currentUser } = useAuth();
+  const { orgNotifications, markNotificationRead, markAllNotificationsRead, isReadOnly } = useAppData();
+  const { effectiveRole } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const ref = useRef<HTMLDivElement>(null);
 
-  const role = currentUser?.role ?? 'learner';
-  const roleNotifs = data.notifications.filter((n) => !n.role || n.role === 'all' || n.role === role);
+  const role = effectiveRole ?? 'learner';
+  const roleNotifs = orgNotifications.filter(
+    (n) => !n.role || n.role === 'all' || n.role === role
+  );
   const unreadCount = roleNotifs.filter((n) => !n.read).length;
   const visible = filter === 'unread' ? roleNotifs.filter((n) => !n.read) : roleNotifs;
 
@@ -26,6 +28,8 @@ export function NotificationCenter() {
     document.addEventListener('click', onDocClick);
     return () => document.removeEventListener('click', onDocClick);
   }, []);
+
+  if (isReadOnly) return null;
 
   return (
     <div ref={ref} className="relative">

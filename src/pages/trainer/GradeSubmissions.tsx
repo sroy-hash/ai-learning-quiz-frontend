@@ -5,10 +5,10 @@ import { useAppData } from '@/context/AppDataContext';
 
 export function GradeSubmissions() {
   const { id } = useParams();
-  const { data, saveSubmissionDraft, publishSubmissionGrade } = useAppData();
+  const { orgAssignments, orgSubmissions, saveSubmissionDraft, publishSubmissionGrade, isReadOnly } = useAppData();
 
-  const assignment = data.assignments.find((a) => a.id === id);
-  const subs = data.submissions.filter((s) => s.assignmentId === id);
+  const assignment = orgAssignments.find((a) => a.id === id);
+  const subs = orgSubmissions.filter((s) => s.assignmentId === id);
 
   const [selectedSubId, setSelectedSubId] = useState<string>(subs[0]?.id ?? '');
   const activeSub = subs.find((s) => s.id === selectedSubId) ?? subs[0];
@@ -134,6 +134,7 @@ export function GradeSubmissions() {
                     </label>
                     <input
                       id="grade-marks"
+                      name="finalMarks"
                       type="number"
                       min={0}
                       max={assignment.totalMarks}
@@ -158,6 +159,7 @@ export function GradeSubmissions() {
                   </label>
                   <textarea
                     id="grade-feedback"
+                    name="trainerFeedback"
                     rows={4}
                     value={feedback}
                     onChange={(e) => setFeedback(e.target.value)}
@@ -168,6 +170,7 @@ export function GradeSubmissions() {
                 <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
                   <button
                     type="button"
+                    disabled={isReadOnly}
                     onClick={() => saveSubmissionDraft(activeSub.id, marks, feedback)}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-outline-variant font-label text-label-md text-on-surface hover:border-primary cursor-pointer"
                   >
@@ -176,6 +179,7 @@ export function GradeSubmissions() {
                   </button>
                   <button
                     type="button"
+                    disabled={isReadOnly}
                     onClick={() => publishSubmissionGrade(activeSub.id, marks, feedback)}
                     className="inline-flex items-center gap-1.5 px-5 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container cursor-pointer"
                   >

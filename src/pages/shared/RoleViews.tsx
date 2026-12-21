@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { AdminDashboard } from '@/pages/admin/AdminDashboard';
 import { AdminQuizzesHub } from '@/pages/admin/AdminQuizzesHub';
@@ -13,33 +14,50 @@ import { LearnerSettings } from '@/pages/learner/LearnerSettings';
 import { Unauthorized } from '@/pages/errors/Unauthorized';
 
 export function RoleDashboard() {
-  const { currentUser } = useAuth();
-  if (currentUser?.role === 'admin') return <AdminDashboard />;
-  if (currentUser?.role === 'trainer') return <TrainerDashboard />;
-  return <LearnerDashboard />;
+  const { isSuperAdmin, selectedOrgId, isReadOnly, effectiveRole } = useAuth();
+
+  if (isSuperAdmin && !selectedOrgId && !isReadOnly) {
+    return <Navigate to="/platform" replace />;
+  }
+
+  if (effectiveRole === 'admin') return <AdminDashboard />;
+  if (effectiveRole === 'trainer') return <TrainerDashboard />;
+  if (effectiveRole === 'learner') return <LearnerDashboard />;
+  return <Unauthorized />;
 }
 
 export function RoleAssignments() {
-  const { currentUser } = useAuth();
-  if (currentUser?.role === 'trainer' || currentUser?.role === 'admin') {
+  const { isSuperAdmin, selectedOrgId, isReadOnly, effectiveRole } = useAuth();
+  if (isSuperAdmin && !selectedOrgId && !isReadOnly) {
+    return <Navigate to="/platform" replace />;
+  }
+  if (effectiveRole === 'trainer' || effectiveRole === 'admin') {
     return <TrainerAssignments />;
   }
-  if (currentUser?.role === 'learner') {
+  if (effectiveRole === 'learner') {
     return <LearnerAssignments />;
   }
   return <Unauthorized />;
 }
 
 export function RoleQuizzes() {
-  const { currentUser } = useAuth();
-  if (currentUser?.role === 'admin') return <AdminQuizzesHub />;
-  if (currentUser?.role === 'trainer') return <QuizList global />;
-  return <LearnerQuizzes />;
+  const { isSuperAdmin, selectedOrgId, isReadOnly, effectiveRole } = useAuth();
+  if (isSuperAdmin && !selectedOrgId && !isReadOnly) {
+    return <Navigate to="/platform" replace />;
+  }
+  if (effectiveRole === 'admin') return <AdminQuizzesHub />;
+  if (effectiveRole === 'trainer') return <QuizList global />;
+  if (effectiveRole === 'learner') return <LearnerQuizzes />;
+  return <Unauthorized />;
 }
 
 export function RoleSettings() {
-  const { currentUser } = useAuth();
-  if (currentUser?.role === 'admin') return <OrgSettings />;
-  if (currentUser?.role === 'trainer') return <TrainerProfile />;
-  return <LearnerSettings />;
+  const { isSuperAdmin, selectedOrgId, isReadOnly, effectiveRole } = useAuth();
+  if (isSuperAdmin && !selectedOrgId && !isReadOnly) {
+    return <Navigate to="/platform" replace />;
+  }
+  if (effectiveRole === 'admin') return <OrgSettings />;
+  if (effectiveRole === 'trainer') return <TrainerProfile />;
+  if (effectiveRole === 'learner') return <LearnerSettings />;
+  return <Unauthorized />;
 }

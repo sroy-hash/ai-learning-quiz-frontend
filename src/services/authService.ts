@@ -3,8 +3,8 @@ export interface DemoAccount {
   name: string;
   email: string;
   password: string;
-  role: 'admin' | 'trainer' | 'learner';
   label: string;
+  isSuperAdmin?: boolean;
 }
 
 export const DEMO_ACCOUNTS: DemoAccount[] = [
@@ -13,7 +13,6 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     name: 'Sana Tiwari',
     email: 'sana@meridian.io',
     password: 'password123',
-    role: 'admin',
     label: 'Admin',
   },
   {
@@ -21,7 +20,6 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     name: 'Rohan Mehta',
     email: 'rohan@nisum.com',
     password: 'password123',
-    role: 'trainer',
     label: 'Trainer',
   },
   {
@@ -29,8 +27,15 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     name: 'Asha Kulkarni',
     email: 'asha@nisum.com',
     password: 'password123',
-    role: 'learner',
     label: 'Learner',
+  },
+  {
+    id: 'u-superadmin',
+    name: 'Platform Super Admin',
+    email: 'superadmin@meridian.io',
+    password: 'password123',
+    label: 'Super Admin',
+    isSuperAdmin: true,
   },
 ];
 
@@ -43,4 +48,10 @@ export function computeInitials(name: string): string {
 
 export function validateEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+export function isAccountActive(account: { accountStatus?: string; status?: string } | null | undefined): boolean {
+  if (!account) return false;
+  if (account.accountStatus === 'Inactive' || account.status === 'Inactive') return false;
+  return true;
 }

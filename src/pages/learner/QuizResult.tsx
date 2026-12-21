@@ -4,13 +4,13 @@ import { useAppData } from '@/context/AppDataContext';
 
 export function QuizResult() {
   const { id } = useParams();
-  const { data } = useAppData();
-  const attempt = data.attempts.find((a) => a.id === id);
+  const { orgAttempts } = useAppData();
+  const attempt = orgAttempts.find((a) => a.id === id);
 
   if (!attempt) {
     return (
       <div className="max-w-xl mx-auto py-16 px-4 text-center flex flex-col gap-3">
-        <h1 className="font-headline text-headline-md text-on-surface">Quiz result not found</h1>
+        <h1 className="font-headline text-headline-md text-on-surface">Quiz result not found in this organisation</h1>
         <Link to="/quizzes" className="font-label text-primary hover:underline">Back to Quizzes</Link>
       </div>
     );

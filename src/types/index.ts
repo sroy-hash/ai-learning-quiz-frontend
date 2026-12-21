@@ -1,20 +1,33 @@
 export type UserRole = 'admin' | 'trainer' | 'learner';
+export type AccountStatus = 'Active' | 'Inactive';
 
 export interface Organisation {
   id: string;
   name: string;
   workspace: string;
   initials: string;
+  createdAt?: string;
+}
+
+export interface OrganisationMembership {
+  id: string;
+  userId: string;
+  orgId: string;
+  role: UserRole;
+  joinedAt: string;
 }
 
 export interface UserProfile {
   id: string;
   name: string;
   email: string;
-  role: UserRole;
+  password?: string;
+  role?: UserRole;
   initials: string;
-  orgId: string;
-  status: 'Active' | 'Pending';
+  orgId?: string;
+  is_superadmin?: boolean;
+  accountStatus?: AccountStatus;
+  status: 'Active' | 'Pending' | 'Inactive';
   joinedAt: string;
   enrolledCourseIds: string[];
   designation?: string;
@@ -33,10 +46,20 @@ export interface UserProfile {
   };
 }
 
+export interface ViewAsContext {
+  userId: string;
+  orgId: string;
+  membershipId: string;
+  role: UserRole;
+}
+
 export interface AuthSession {
   isAuthenticated: boolean;
   userId: string;
-  role: UserRole;
+  selectedOrgId?: string | null;
+  viewAs?: ViewAsContext | null;
+  /** Legacy field preserved strictly for migration reading; permissions never trust this flag. */
+  role?: UserRole;
 }
 
 export interface Topic {
@@ -135,6 +158,8 @@ export interface QuizAttempt {
   userId: string;
   userName: string;
   scorePercent: number;
+  maxScore?: number;
+  rawScore?: number;
   correctCount: number;
   totalCount: number;
   incorrectCount: number;
@@ -238,6 +263,7 @@ export interface Invitation {
 
 export interface NotificationItem {
   id: string;
+  orgId?: string;
   role?: UserRole | 'all';
   kind:
     | 'enrollment'
@@ -261,6 +287,7 @@ export interface NotificationItem {
 
 export interface ActivityItem {
   id: string;
+  orgId?: string;
   icon: string;
   tone: 'primary' | 'secondary' | 'success' | 'warning';
   text: string;
@@ -315,9 +342,51 @@ export interface StrongTopicItem {
   missedLabel: string;
 }
 
+export type AIUsageFeature =
+  | 'ai_tutor'
+  | 'quiz_generation'
+  | 'question_regeneration'
+  | 'assignment_generation'
+  | 'ai_grading'
+  | 'ai_quality_evaluation';
+
+export type AIModelId =
+  | 'meridian-flash-demo'
+  | 'meridian-pro-demo'
+  | 'meridian-eval-demo';
+
+export interface AIModelPricing {
+  modelId: AIModelId;
+  label: string;
+  inputRatePerMillion: number;
+  outputRatePerMillion: number;
+  currency: 'USD';
+  note: string;
+}
+
+export interface AIUsageRecord {
+  id: string;
+  /** Stable logical operation ID to prevent duplicate tracking on repeated callbacks. */
+  operationId: string;
+  orgId: string;
+  accountId: string;
+  courseId?: string;
+  feature: AIUsageFeature;
+  modelId: AIModelId;
+  inputTokens: number;
+  outputTokens: number;
+  /** ISO-8601 timestamp string. */
+  timestamp: string;
+  /** Captured illustrative rates (USD per 1M tokens) at record creation time. */
+  inputRatePerMillion: number;
+  outputRatePerMillion: number;
+}
+
 export interface AppDataState {
+  schemaVersion?: number;
   organisations: Organisation[];
   activeOrgId: string;
+  memberships: OrganisationMembership[];
   members: UserProfile[];
   courses: Course[];
   topics: Topic[];
@@ -333,9 +402,7 @@ export interface AppDataState {
   evaluationRuns: EvaluationRun[];
   weakTopics: WeakTopicItem[];
   strongTopics: StrongTopicItem[];
-  aiRequestsCount: number;
-  aiInputTokens: number;
-  aiOutputTokens: number;
+  aiUsageRecords: AIUsageRecord[];
 }
 
 export interface ToastMessage {

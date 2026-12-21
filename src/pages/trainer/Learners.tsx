@@ -6,11 +6,11 @@ import { useAppData } from '@/context/AppDataContext';
 
 export function Learners() {
   const { id = 'c1' } = useParams();
-  const { data, enrollLearnerInCourse, removeLearnerFromCourse } = useAppData();
-  const course = data.courses.find((c) => c.id === id) ?? data.courses[0];
+  const { orgCourses, orgMembers, orgAttempts, enrollLearnerInCourse, removeLearnerFromCourse, isReadOnly } = useAppData();
+  const course = orgCourses.find((c) => c.id === id);
   const [search, setSearch] = useState('');
 
-  const allLearners = data.members.filter((m) => m.role === 'learner');
+  const allLearners = orgMembers.filter((m) => m.orgRole === 'learner');
   const enrolled = allLearners.filter((m) => course?.enrolledMemberIds.includes(m.id));
   const eligible = allLearners.filter((m) => !course?.enrolledMemberIds.includes(m.id));
 
@@ -26,7 +26,10 @@ export function Learners() {
         <section className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex-1 min-w-[220px] max-w-md">
             <input
+              id="learner-search"
+              name="learnerSearch"
               type="search"
+              aria-label="Search enrolled learners"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search enrolled learners..."
@@ -55,7 +58,7 @@ export function Learners() {
                 </thead>
                 <tbody className="divide-y divide-outline-variant">
                   {filteredEnrolled.map((learner) => {
-                    const userAttempts = data.attempts.filter((a) => a.userId === learner.id);
+                    const userAttempts = orgAttempts.filter((a) => a.userId === learner.id);
                     const avg =
                       userAttempts.length > 0
                         ? Math.round(userAttempts.reduce((s, a) => s + a.scorePercent, 0) / userAttempts.length)
@@ -80,6 +83,7 @@ export function Learners() {
                         <td className="px-5 py-3.5 text-right">
                           <button
                             type="button"
+                            disabled={isReadOnly}
                             onClick={() => removeLearnerFromCourse(id, learner.id)}
                             className="font-label text-label-sm text-error hover:underline cursor-pointer"
                           >
@@ -110,6 +114,7 @@ export function Learners() {
                     </div>
                     <button
                       type="button"
+                      disabled={isReadOnly}
                       onClick={() => enrollLearnerInCourse(id, learner.id)}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container cursor-pointer shrink-0"
                     >

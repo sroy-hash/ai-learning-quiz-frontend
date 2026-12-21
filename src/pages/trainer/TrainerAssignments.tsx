@@ -3,30 +3,49 @@ import { Link, useParams } from 'react-router-dom';
 import { Loader2, Plus, Sparkles } from 'lucide-react';
 import { CourseLayout } from '@/layouts/CourseLayout';
 import { useAppData } from '@/context/AppDataContext';
+import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { mockGenerateAssignmentDraft } from '@/services/mockAiService';
 
 export function TrainerAssignments() {
   const { id = 'c1' } = useParams();
-  const { data, createAssignment, updateAssignment } = useAppData();
+  const { orgCourses, orgAssignments, orgTopics, orgSubmissions, createAssignment, updateAssignment, recordMockAIUsage, isReadOnly } = useAppData();
+  const { authenticatedUser, effectiveOrgId } = useAuth();
   const { showToast } = useToast();
-  const course = data.courses.find((c) => c.id === id) ?? data.courses[0];
-  const courseAssignments = data.assignments.filter((a) => a.courseId === id);
+  const course = orgCourses.find((c) => c.id === id);
+  const courseAssignments = orgAssignments.filter((a) => a.courseId === id);
 
   const [showCreate, setShowCreate] = useState(false);
   const [title, setTitle] = useState('');
-  const [topic, setTopic] = useState(data.topics.find((t) => t.courseId === id)?.title ?? 'Core Concepts');
+  const [topic, setTopic] = useState(orgTopics.find((t) => t.courseId === id)?.title ?? 'Core Concepts');
   const [desc, setDesc] = useState('');
   const [dueIso, setDueIso] = useState('2026-12-30');
   const [marks, setMarks] = useState(100);
   const [drafting, setDrafting] = useState(false);
 
   const handleAiDraft = async () => {
+    if (isReadOnly) return;
+    const operationId = `op-assign-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const originOrgId = effectiveOrgId;
+    const originAccountId = authenticatedUser?.id;
+    const originCourseId = course?.id ?? id;
     setDrafting(true);
     try {
       const draft = await mockGenerateAssignmentDraft(course?.title ?? 'Course', topic);
       setTitle(draft.title);
       setDesc(draft.description);
+      if (originOrgId && originAccountId) {
+        recordMockAIUsage({
+          operationId,
+          orgId: originOrgId,
+          accountId: originAccountId,
+          courseId: originCourseId,
+          feature: 'assignment_generation',
+          modelId: 'meridian-pro-demo',
+          inputTokens: 10500,
+          outputTokens: 3600,
+        });
+      }
       showToast('AI assignment draft filled.', 'success');
     } finally {
       setDrafting(false);
@@ -35,7 +54,7 @@ export function TrainerAssignments() {
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (isReadOnly || !title.trim() || !course) return;
     createAssignment({
       courseId: id,
       courseTitle: course?.title ?? 'Course',
@@ -74,6 +93,7 @@ export function TrainerAssignments() {
           </div>
           <button
             type="button"
+            disabled={isReadOnly}
             onClick={() => setShowCreate((s) => !s)}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container cursor-pointer"
           >
@@ -101,28 +121,40 @@ export function TrainerAssignments() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
               <input
+                id="trainer-assignment-title"
+                name="assignmentTitle"
                 type="text"
                 required
+                aria-label="Assignment title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Assignment title"
                 className="md:col-span-5 rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
               />
               <input
+                id="trainer-assignment-topic"
+                name="assignmentTopic"
                 type="text"
+                aria-label="Assignment topic"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 placeholder="Topic"
                 className="md:col-span-3 rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
               />
               <input
+                id="trainer-assignment-due"
+                name="assignmentDueDate"
                 type="date"
+                aria-label="Assignment due date"
                 value={dueIso}
                 onChange={(e) => setDueIso(e.target.value)}
                 className="md:col-span-2 rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
               />
               <input
+                id="trainer-assignment-marks"
+                name="assignmentTotalMarks"
                 type="number"
+                aria-label="Assignment total marks"
                 min={10}
                 max={200}
                 value={marks}
@@ -131,6 +163,9 @@ export function TrainerAssignments() {
               />
             </div>
             <textarea
+              id="trainer-assignment-description"
+              name="assignmentDescription"
+              aria-label="Assignment description"
               rows={2}
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
@@ -152,7 +187,7 @@ export function TrainerAssignments() {
             </div>
           ) : (
             courseAssignments.map((a) => {
-              const subs = data.submissions.filter((s) => s.assignmentId === a.id);
+              const subs = orgSubmissions.filter((s) => s.assignmentId === a.id);
               const graded = subs.filter((s) => s.status === 'Graded').length;
               const pending = subs.filter((s) => s.status === 'Submitted').length;
               return (
@@ -196,6 +231,7 @@ export function TrainerAssignments() {
                       {a.status === 'Draft' && (
                         <button
                           type="button"
+                          disabled={isReadOnly}
                           onClick={() => updateAssignment(a.id, { status: 'Published' })}
                           className="px-3 py-1.5 rounded border border-primary text-primary font-label text-label-sm hover:bg-primary-container cursor-pointer"
                         >

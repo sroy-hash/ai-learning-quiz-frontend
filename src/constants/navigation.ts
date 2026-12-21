@@ -8,47 +8,63 @@ export interface NavItemConfig {
   matchPrefixes?: string[];
   badgeKey?: 'pendingAssignments' | 'pendingGrading' | 'draftQuizzes';
   tintSecondary?: boolean;
-  section?: 'workspace' | 'admin' | 'footer';
+  section?: 'workspace' | 'admin' | 'footer' | 'platform';
+  anchorId?: string;
 }
 
-export const ADMIN_NAV: NavItemConfig[] = [
-  { id: 'dashboard', label: 'Dashboard', path: '/', icon: 'dashboard', section: 'workspace' },
-  { id: 'courses', label: 'Courses', path: '/courses', icon: 'menu_book', matchPrefixes: ['/courses'], section: 'workspace' },
-  { id: 'team', label: 'Team Members', path: '/settings/team', icon: 'group', section: 'workspace' },
-  { id: 'quizzes', label: 'Quizzes', path: '/quizzes', icon: 'quiz', section: 'workspace' },
-  { id: 'assignments', label: 'Assignments', path: '/courses/c1/assignments', icon: 'assignment', section: 'workspace' },
-  { id: 'analytics', label: 'Analytics', path: '/analytics', icon: 'insights', section: 'workspace' },
-  { id: 'invitations', label: 'Invitations', path: '/settings/team?tab=invitations', icon: 'mail', section: 'admin' },
-  { id: 'usage', label: 'AI Usage & Cost', path: '/settings/usage', icon: 'token', section: 'admin' },
-  { id: 'settings', label: 'Org Settings', path: '/settings', icon: 'settings', section: 'admin' },
+export const PLATFORM_NAV: NavItemConfig[] = [
+  { id: 'platform-overview', label: 'Platform Overview', path: '/platform', anchorId: 'overview', icon: 'dashboard', section: 'platform' },
+  { id: 'platform-orgs', label: 'Organisations', path: '/platform#organizations', anchorId: 'organizations', icon: 'apartment', section: 'platform' },
+  { id: 'platform-accounts', label: 'Platform Accounts', path: '/platform#accounts', anchorId: 'accounts', icon: 'manage_accounts', section: 'platform' },
+  { id: 'platform-usage', label: 'AI Usage & Cost', path: '/platform/usage', icon: 'monitoring', section: 'platform' },
 ];
 
-export const TRAINER_NAV: NavItemConfig[] = [
-  { id: 'dashboard', label: 'Dashboard', path: '/', icon: 'dashboard', section: 'workspace' },
-  { id: 'courses', label: 'My Courses', path: '/courses', icon: 'menu_book', matchPrefixes: ['/courses'], section: 'workspace' },
-  { id: 'materials', label: 'Materials & Topics', path: '/courses/c1/material', icon: 'folder_open', matchPrefixes: ['/courses/c1/material', '/courses/c1/topics'], section: 'workspace' },
-  { id: 'learners', label: 'Learners', path: '/courses/c1/learners', icon: 'group', section: 'workspace' },
-  { id: 'quizzes', label: 'Quizzes', path: '/quizzes', icon: 'quiz', badgeKey: 'draftQuizzes', matchPrefixes: ['/quizzes'], section: 'workspace' },
-  { id: 'assignments', label: 'Assignments', path: '/courses/c1/assignments', icon: 'assignment', badgeKey: 'pendingGrading', matchPrefixes: ['/assignments'], section: 'workspace' },
-  { id: 'quality', label: 'AI Quality', path: '/courses/c1/evaluation', icon: 'verified', section: 'workspace' },
-  { id: 'profile', label: 'Profile & Prefs', path: '/settings', icon: 'settings', section: 'footer' },
-];
+export function getAdminNav(primaryCourseId: string | null): NavItemConfig[] {
+  const assignmentsPath = primaryCourseId ? `/courses/${primaryCourseId}/assignments` : '/courses';
+  return [
+    { id: 'dashboard', label: 'Dashboard', path: '/', icon: 'dashboard', section: 'workspace' },
+    { id: 'courses', label: 'Courses', path: '/courses', icon: 'menu_book', matchPrefixes: ['/courses'], section: 'workspace' },
+    { id: 'team', label: 'Team Members', path: '/settings/team', icon: 'group', section: 'workspace' },
+    { id: 'quizzes', label: 'Quizzes', path: '/quizzes', icon: 'quiz', section: 'workspace' },
+    { id: 'assignments', label: 'Assignments', path: assignmentsPath, icon: 'assignment', section: 'workspace' },
+    { id: 'analytics', label: 'Analytics', path: '/analytics', icon: 'insights', section: 'workspace' },
+    { id: 'invitations', label: 'Invitations', path: '/settings/team?tab=invitations', icon: 'mail', section: 'admin' },
+    { id: 'settings', label: 'Org Settings', path: '/settings', icon: 'settings', section: 'admin' },
+  ];
+}
 
-export const LEARNER_NAV: NavItemConfig[] = [
-  { id: 'dashboard', label: 'Dashboard', path: '/', icon: 'dashboard', section: 'workspace' },
-  { id: 'courses', label: 'My Courses', path: '/courses', icon: 'menu_book', matchPrefixes: ['/courses'], section: 'workspace' },
-  { id: 'assignments', label: 'Assignments', path: '/courses/c1/assignments', icon: 'assignment', badgeKey: 'pendingAssignments', section: 'workspace' },
-  { id: 'quizzes', label: 'Quizzes', path: '/quizzes', icon: 'quiz', matchPrefixes: ['/quizzes', '/attempts'], section: 'workspace' },
-  { id: 'progress', label: 'My Progress', path: '/progress', icon: 'trending_up', section: 'workspace' },
-  { id: 'tutor', label: 'AI Tutor', path: '/courses/c1/tutor', icon: 'auto_awesome', tintSecondary: true, section: 'workspace' },
-  { id: 'settings', label: 'Settings', path: '/settings', icon: 'settings', section: 'footer' },
-  { id: 'help', label: 'Help Center', path: '/help', icon: 'help', section: 'footer' },
-];
+export function getTrainerNav(primaryCourseId: string | null): NavItemConfig[] {
+  const cid = primaryCourseId;
+  return [
+    { id: 'dashboard', label: 'Dashboard', path: '/', icon: 'dashboard', section: 'workspace' },
+    { id: 'courses', label: 'My Courses', path: '/courses', icon: 'menu_book', matchPrefixes: ['/courses'], section: 'workspace' },
+    { id: 'materials', label: 'Materials & Topics', path: cid ? `/courses/${cid}/material` : '/courses', icon: 'folder_open', matchPrefixes: cid ? [`/courses/${cid}/material`, `/courses/${cid}/topics`] : [], section: 'workspace' },
+    { id: 'learners', label: 'Learners', path: cid ? `/courses/${cid}/learners` : '/courses', icon: 'group', section: 'workspace' },
+    { id: 'quizzes', label: 'Quizzes', path: '/quizzes', icon: 'quiz', badgeKey: 'draftQuizzes', matchPrefixes: ['/quizzes'], section: 'workspace' },
+    { id: 'assignments', label: 'Assignments', path: cid ? `/courses/${cid}/assignments` : '/courses', icon: 'assignment', badgeKey: 'pendingGrading', matchPrefixes: ['/assignments'], section: 'workspace' },
+    { id: 'quality', label: 'AI Quality', path: cid ? `/courses/${cid}/evaluation` : '/courses', icon: 'verified', section: 'workspace' },
+    { id: 'profile', label: 'Profile & Prefs', path: '/settings', icon: 'settings', section: 'footer' },
+  ];
+}
 
-export function getNavForRole(role: UserRole): NavItemConfig[] {
-  if (role === 'admin') return ADMIN_NAV;
-  if (role === 'trainer') return TRAINER_NAV;
-  return LEARNER_NAV;
+export function getLearnerNav(primaryCourseId: string | null): NavItemConfig[] {
+  const cid = primaryCourseId;
+  return [
+    { id: 'dashboard', label: 'Dashboard', path: '/', icon: 'dashboard', section: 'workspace' },
+    { id: 'courses', label: 'My Courses', path: '/courses', icon: 'menu_book', matchPrefixes: ['/courses'], section: 'workspace' },
+    { id: 'assignments', label: 'Assignments', path: cid ? `/courses/${cid}/assignments` : '/courses', icon: 'assignment', badgeKey: 'pendingAssignments', section: 'workspace' },
+    { id: 'quizzes', label: 'Quizzes', path: '/quizzes', icon: 'quiz', matchPrefixes: ['/quizzes', '/attempts'], section: 'workspace' },
+    { id: 'progress', label: 'My Progress', path: '/progress', icon: 'trending_up', section: 'workspace' },
+    { id: 'tutor', label: 'AI Tutor', path: cid ? `/courses/${cid}/tutor` : '/courses', icon: 'auto_awesome', tintSecondary: true, section: 'workspace' },
+    { id: 'settings', label: 'Settings', path: '/settings', icon: 'settings', section: 'footer' },
+    { id: 'help', label: 'Help Center', path: '/help', icon: 'help', section: 'footer' },
+  ];
+}
+
+export function getNavForRole(role: UserRole, primaryCourseId: string | null): NavItemConfig[] {
+  if (role === 'admin') return getAdminNav(primaryCourseId);
+  if (role === 'trainer') return getTrainerNav(primaryCourseId);
+  return getLearnerNav(primaryCourseId);
 }
 
 export interface CourseTabConfig {

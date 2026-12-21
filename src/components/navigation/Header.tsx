@@ -2,6 +2,8 @@ import { Menu } from 'lucide-react';
 import { Breadcrumbs, type BreadcrumbItem } from './Breadcrumbs';
 import { NotificationCenter } from './NotificationCenter';
 import { ProfileDropdown } from './ProfileDropdown';
+import { OrganizationSwitcher } from '@/components/platform/OrganizationSwitcher';
+import { useAuth } from '@/context/AuthContext';
 
 export function Header({
   breadcrumbs,
@@ -10,9 +12,12 @@ export function Header({
   breadcrumbs: BreadcrumbItem[];
   onOpenMobileMenu: () => void;
 }) {
+  const { isSuperAdmin, isReadOnly, selectedOrgId } = useAuth();
+  const showNotifications = !isReadOnly && !(isSuperAdmin && !selectedOrgId);
+
   return (
-    <header className="sticky top-0 z-30 h-16 bg-surface-container-lowest/95 backdrop-blur-sm border-b border-outline-variant px-gutter-md lg:px-gutter-xl flex items-center justify-between gap-4">
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="sticky top-0 z-30 h-16 bg-surface-container-lowest/95 backdrop-blur-sm border-b border-outline-variant px-gutter-md lg:px-gutter-xl flex items-center justify-between gap-2 sm:gap-4">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
@@ -24,8 +29,9 @@ export function Header({
         <Breadcrumbs items={breadcrumbs} />
       </div>
 
-      <div className="flex items-center gap-2.5 shrink-0">
-        <NotificationCenter />
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <OrganizationSwitcher />
+        {showNotifications && <NotificationCenter />}
         <ProfileDropdown />
       </div>
     </header>

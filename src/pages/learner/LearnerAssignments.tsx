@@ -7,15 +7,10 @@ import { useAuth } from '@/context/AuthContext';
 
 export function LearnerAssignments() {
   const { id = 'c1' } = useParams();
-  const { data, submitLearnerAssignment } = useAppData();
+  const { orgAssignments, orgSubmissions, submitLearnerAssignment, isReadOnly } = useAppData();
   const { currentUser } = useAuth();
 
-  // Show all published assignments across enrolled courses or filtered cleanly
-  const visibleAssignments = data.assignments.filter(
-    (a) => a.status !== 'Draft' && (a.courseId === id || id === 'all')
-  );
-  const allOtherOpen = data.assignments.filter((a) => a.status !== 'Draft' && a.courseId !== id);
-  const list = visibleAssignments.length > 0 ? visibleAssignments : allOtherOpen;
+  const list = orgAssignments.filter((a) => a.status !== 'Draft' && a.courseId === id);
 
   const [activeId, setActiveId] = useState<string | null>(null);
   const [fileName, setFileName] = useState('');
@@ -55,7 +50,7 @@ export function LearnerAssignments() {
             </div>
           ) : (
             list.map((a) => {
-              const mySub = data.submissions.find(
+              const mySub = orgSubmissions.find(
                 (s) => s.assignmentId === a.id && s.learnerId === currentUser?.id
               );
               const isExpanded = activeId === a.id;
@@ -110,6 +105,7 @@ export function LearnerAssignments() {
                     <div className="flex items-center justify-end">
                       <button
                         type="button"
+                        disabled={isReadOnly}
                         onClick={() => setActiveId(isExpanded ? null : a.id)}
                         className="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container cursor-pointer"
                       >
@@ -124,21 +120,30 @@ export function LearnerAssignments() {
                       className="pt-4 border-t border-outline-variant flex flex-col gap-3"
                     >
                       <input
+                        id={`assignment-file-${a.id}`}
+                        name={`assignmentFile-${a.id}`}
                         type="text"
+                        aria-label={`Artifact file name for ${a.title}`}
                         value={fileName}
                         onChange={(e) => setFileName(e.target.value)}
                         placeholder="Artifact file name (e.g., async_fetcher_solution.py)"
                         className="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
                       />
                       <input
+                        id={`assignment-notes-${a.id}`}
+                        name={`assignmentNotes-${a.id}`}
                         type="text"
+                        aria-label={`Summary notes for ${a.title}`}
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="Brief summary of your approach & benchmark results"
                         className="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
                       />
                       <textarea
+                        id={`assignment-content-${a.id}`}
+                        name={`assignmentContent-${a.id}`}
                         rows={3}
+                        aria-label={`Submission content for ${a.title}`}
                         value={content}
                         onChange={(e) => setContent(e.target.value)}
                         placeholder="Paste code snippet, benchmark output, or repository URL..."

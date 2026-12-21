@@ -6,22 +6,22 @@ import { useAuth } from '@/context/AuthContext';
 
 export function CourseDetail() {
   const { id } = useParams();
-  const { data, toggleLessonComplete } = useAppData();
-  const { currentUser } = useAuth();
-  const role = currentUser?.role ?? 'learner';
+  const { orgCourses, orgQuizzes, orgMaterials, toggleLessonComplete, isReadOnly } = useAppData();
+  const { effectiveRole } = useAuth();
+  const role = effectiveRole ?? 'learner';
 
-  const course = data.courses.find((c) => c.id === id);
+  const course = orgCourses.find((c) => c.id === id);
   if (!course) {
     return (
       <div className="max-w-xl mx-auto py-16 px-4 text-center flex flex-col gap-3">
-        <h1 className="font-headline text-headline-md text-on-surface">Course not found</h1>
+        <h1 className="font-headline text-headline-md text-on-surface">Course not found in this organisation</h1>
         <Link to="/courses" className="font-label text-primary hover:underline">Back to Courses</Link>
       </div>
     );
   }
 
-  const courseQuizzes = data.quizzes.filter((q) => q.courseId === course.id && (role !== 'learner' || q.status === 'Published'));
-  const courseMaterials = data.materials.filter((m) => m.courseId === course.id);
+  const courseQuizzes = orgQuizzes.filter((q) => q.courseId === course.id && (role !== 'learner' || q.status === 'Published'));
+  const courseMaterials = orgMaterials.filter((m) => m.courseId === course.id);
   const totalLessons = course.modules.reduce((s, m) => s + m.lessons.length, 0);
   const doneLessons = course.modules.reduce((s, m) => s + m.lessons.filter((l) => l.completed).length, 0);
 
@@ -64,6 +64,7 @@ export function CourseDetail() {
                         <li key={lesson.id}>
                           <button
                             type="button"
+                            disabled={isReadOnly}
                             onClick={() => toggleLessonComplete(course.id, mod.id, lesson.id)}
                             className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low/40 cursor-pointer"
                           >

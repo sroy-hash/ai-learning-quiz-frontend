@@ -4,20 +4,25 @@ import { Sidebar } from '@/components/navigation/Sidebar';
 import { Header } from '@/components/navigation/Header';
 import { MobileNavigation } from '@/components/navigation/MobileNavigation';
 import { Footer } from '@/components/common/Footer';
+import { OrganizationContextBanner } from '@/components/platform/OrganizationContextBanner';
+import { ViewAsBanner } from '@/components/platform/ViewAsBanner';
 import type { BreadcrumbItem } from '@/components/navigation/Breadcrumbs';
 import { useAppData } from '@/context/AppDataContext';
 
 function useBreadcrumbs(): BreadcrumbItem[] {
   const { pathname } = useLocation();
-  const { data } = useAppData();
+  const { orgCourses, orgQuizzes, orgAssignments } = useAppData();
 
+  if (pathname === '/platform') return [{ label: 'Platform Console' }];
+  if (pathname === '/platform/usage') {
+    return [{ label: 'Platform Console', to: '/platform' }, { label: 'AI Usage & Cost' }];
+  }
   if (pathname === '/') return [{ label: 'Dashboard' }];
   if (pathname === '/courses') return [{ label: 'Courses' }];
   if (pathname === '/quizzes') return [{ label: 'Quizzes' }];
   if (pathname === '/progress') return [{ label: 'My Progress' }];
   if (pathname === '/analytics') return [{ label: 'Analytics' }];
   if (pathname === '/settings/team') return [{ label: 'Administration' }, { label: 'Team & Invitations' }];
-  if (pathname === '/settings/usage') return [{ label: 'Administration' }, { label: 'AI Usage & Cost' }];
   if (pathname === '/settings') return [{ label: 'Settings' }];
   if (pathname === '/profile') return [{ label: 'Trainer Profile' }];
   if (pathname === '/help') return [{ label: 'Help Center' }];
@@ -25,7 +30,7 @@ function useBreadcrumbs(): BreadcrumbItem[] {
   const courseMatch = pathname.match(/^\/courses\/([^/]+)(?:\/([^/]+)(?:\/([^/]+))?)?/);
   if (courseMatch) {
     const [, courseId, section, sub] = courseMatch;
-    const course = data.courses.find((c) => c.id === courseId);
+    const course = orgCourses.find((c) => c.id === courseId);
     const items: BreadcrumbItem[] = [
       { label: 'Courses', to: '/courses' },
       { label: course?.shortTitle ?? courseId, to: `/courses/${courseId}` },
@@ -46,7 +51,7 @@ function useBreadcrumbs(): BreadcrumbItem[] {
   const quizMatch = pathname.match(/^\/quizzes\/([^/]+)\/(edit|results|take)/);
   if (quizMatch) {
     const [, quizId, action] = quizMatch;
-    const quiz = data.quizzes.find((q) => q.id === quizId);
+    const quiz = orgQuizzes.find((q) => q.id === quizId);
     return [
       { label: 'Quizzes', to: '/quizzes' },
       { label: quiz?.title ?? quizId },
@@ -60,9 +65,9 @@ function useBreadcrumbs(): BreadcrumbItem[] {
 
   const assignMatch = pathname.match(/^\/assignments\/([^/]+)\/submissions/);
   if (assignMatch) {
-    const a = data.assignments.find((x) => x.id === assignMatch[1]);
+    const a = orgAssignments.find((x) => x.id === assignMatch[1]);
     return [
-      { label: 'Assignments', to: `/courses/${a?.courseId ?? 'c1'}/assignments` },
+      { label: 'Assignments', to: a ? `/courses/${a.courseId}/assignments` : '/courses' },
       { label: a?.title ?? assignMatch[1] },
       { label: 'Grade Submissions' },
     ];
@@ -90,6 +95,8 @@ export function AppLayout() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <Header breadcrumbs={breadcrumbs} onOpenMobileMenu={() => setMobileOpen(true)} />
+        <OrganizationContextBanner />
+        <ViewAsBanner />
         <main className="flex-1 min-w-0">
           <Outlet />
         </main>

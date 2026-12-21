@@ -4,10 +4,10 @@ import { useAppData } from '@/context/AppDataContext';
 import { useAuth } from '@/context/AuthContext';
 
 export function LearnerQuizzes() {
-  const { data } = useAppData();
+  const { orgQuizzes, orgCourses, orgAttempts } = useAppData();
   const { currentUser } = useAuth();
-  const published = data.quizzes.filter((q) => q.status === 'Published');
-  const myAttempts = data.attempts.filter((a) => a.userId === currentUser?.id);
+  const published = orgQuizzes.filter((q) => q.status === 'Published');
+  const myAttempts = orgAttempts.filter((a) => a.userId === currentUser?.id);
 
   return (
     <div className="ml-enter max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 flex flex-col gap-6">
@@ -20,7 +20,7 @@ export function LearnerQuizzes() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {published.map((q) => {
-          const course = data.courses.find((c) => c.id === q.courseId);
+          const course = orgCourses.find((c) => c.id === q.courseId);
           const attempt = myAttempts.find((a) => a.quizId === q.id);
 
           return (

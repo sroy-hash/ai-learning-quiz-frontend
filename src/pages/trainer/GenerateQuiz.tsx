@@ -3,18 +3,20 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Loader2, Sparkles } from 'lucide-react';
 import { CourseLayout } from '@/layouts/CourseLayout';
 import { useAppData } from '@/context/AppDataContext';
+import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { mockGenerateQuizQuestions } from '@/services/mockAiService';
 
 export function GenerateQuiz() {
   const { id = 'c1' } = useParams();
   const navigate = useNavigate();
-  const { data, createQuiz } = useAppData();
+  const { orgCourses, orgTopics, orgMaterials, createQuiz, recordMockAIUsage, isReadOnly } = useAppData();
+  const { authenticatedUser, effectiveOrgId } = useAuth();
   const { showToast } = useToast();
 
-  const course = data.courses.find((c) => c.id === id) ?? data.courses[0];
-  const topics = data.topics.filter((t) => t.courseId === id);
-  const materials = data.materials.filter((m) => m.courseId === id && m.status === 'Ready');
+  const course = orgCourses.find((c) => c.id === id);
+  const topics = orgTopics.filter((t) => t.courseId === id);
+  const materials = orgMaterials.filter((m) => m.courseId === id && m.status === 'Ready');
 
   const [title, setTitle] = useState(`${course?.shortTitle ?? 'Course'} Practice Quiz`);
   const [topic, setTopic] = useState(topics[0]?.title ?? 'Core Concepts');
@@ -26,6 +28,11 @@ export function GenerateQuiz() {
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isReadOnly || !course) return;
+    const operationId = `op-quizgen-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const originOrgId = effectiveOrgId;
+    const originAccountId = authenticatedUser?.id;
+    const originCourseId = course.id;
     setGenerating(true);
     try {
       const questions = await mockGenerateQuizQuestions({
@@ -48,8 +55,20 @@ export function GenerateQuiz() {
         sourceDocs: materials.slice(0, 2).map((m) => m.title),
         questions,
       });
+      if (created && originOrgId && originAccountId) {
+        recordMockAIUsage({
+          operationId,
+          orgId: originOrgId,
+          accountId: originAccountId,
+          courseId: originCourseId,
+          feature: 'quiz_generation',
+          modelId: 'meridian-pro-demo',
+          inputTokens: 8000 + materials.length * 2400 + count * 600,
+          outputTokens: 1200 + count * 780,
+        });
+      }
       showToast(`Generated ${questions.length} draft questions! Review before publishing.`, 'success');
-      navigate(`/quizzes/${created.id}/edit`);
+      if (created) navigate(`/quizzes/${created.id}/edit`);
     } finally {
       setGenerating(false);
     }
@@ -77,6 +96,7 @@ export function GenerateQuiz() {
             <label htmlFor="quiz-title" className="font-label text-label-md text-on-surface">Quiz title</label>
             <input
               id="quiz-title"
+              name="quizTitle"
               type="text"
               required
               value={title}
@@ -90,6 +110,7 @@ export function GenerateQuiz() {
               <label htmlFor="quiz-topic" className="font-label text-label-md text-on-surface">Focus topic</label>
               <input
                 id="quiz-topic"
+                name="quizTopic"
                 type="text"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
@@ -107,6 +128,7 @@ export function GenerateQuiz() {
               <label htmlFor="quiz-diff" className="font-label text-label-md text-on-surface">Difficulty</label>
               <select
                 id="quiz-diff"
+                name="quizDifficulty"
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value as 'Easy' | 'Medium' | 'Hard')}
                 className="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
@@ -123,6 +145,7 @@ export function GenerateQuiz() {
               <label htmlFor="quiz-count" className="font-label text-label-md text-on-surface">Questions</label>
               <input
                 id="quiz-count"
+                name="questionCount"
                 type="number"
                 min={2}
                 max={10}
@@ -135,6 +158,7 @@ export function GenerateQuiz() {
               <label htmlFor="quiz-limit" className="font-label text-label-md text-on-surface">Time limit (min)</label>
               <input
                 id="quiz-limit"
+                name="timeLimitMin"
                 type="number"
                 min={5}
                 max={90}
@@ -147,6 +171,7 @@ export function GenerateQuiz() {
               <label htmlFor="quiz-due" className="font-label text-label-md text-on-surface">Due date</label>
               <input
                 id="quiz-due"
+                name="dueDate"
                 type="date"
                 value={dueIso}
                 onChange={(e) => setDueIso(e.target.value)}
@@ -165,7 +190,7 @@ export function GenerateQuiz() {
             </button>
             <button
               type="submit"
-              disabled={generating}
+              disabled={generating || isReadOnly}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container cursor-pointer"
             >
               {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}

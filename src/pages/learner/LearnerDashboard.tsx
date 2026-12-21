@@ -13,23 +13,24 @@ import { useAppData } from '@/context/AppDataContext';
 import { useAuth } from '@/context/AuthContext';
 
 export function LearnerDashboard() {
-  const { data } = useAppData();
+  const { orgCourses, orgQuizzes, orgAttempts, orgAssignments, orgSubmissions, orgWeakTopics } = useAppData();
   const { currentUser } = useAuth();
 
-  const enrolledCourses = data.courses.filter(
-    (c) => currentUser?.enrolledCourseIds.includes(c.id) || c.id === 'c1' || c.id === 'c2' || c.id === 'c3'
+  const enrolledCourses = orgCourses.filter(
+    (c) => currentUser?.enrolledCourseIds.includes(c.id)
   );
-  const publishedQuizzes = data.quizzes.filter((q) => q.status === 'Published');
-  const myAttempts = data.attempts.filter((a) => a.userId === currentUser?.id);
+  const displayCourses = enrolledCourses.length > 0 ? enrolledCourses : orgCourses;
+  const publishedQuizzes = orgQuizzes.filter((q) => q.status === 'Published');
+  const myAttempts = orgAttempts.filter((a) => a.userId === currentUser?.id);
   const avgScore =
     myAttempts.length > 0
       ? Math.round(myAttempts.reduce((s, a) => s + a.scorePercent, 0) / myAttempts.length)
       : 0;
-  const openAssignments = data.assignments.filter((a) => a.status !== 'Draft');
+  const openAssignments = orgAssignments.filter((a) => a.status !== 'Draft');
   const pendingAssignments = openAssignments.filter(
-    (a) => !data.submissions.some((s) => s.assignmentId === a.id && s.learnerId === currentUser?.id)
+    (a) => !orgSubmissions.some((s) => s.assignmentId === a.id && s.learnerId === currentUser?.id)
   );
-  const primaryCourse = enrolledCourses[0] ?? data.courses[0];
+  const primaryCourse = displayCourses[0] ?? null;
 
   return (
     <div className="ml-enter max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 flex flex-col gap-6">
@@ -47,7 +48,7 @@ export function LearnerDashboard() {
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            to={`/courses/${primaryCourse?.id ?? 'c1'}/tutor`}
+            to={primaryCourse ? `/courses/${primaryCourse.id}/tutor` : '/courses'}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-secondary/50 bg-secondary-container/50 text-on-secondary-container font-label text-label-md hover:bg-secondary hover:text-on-secondary"
           >
             <Sparkles className="w-4 h-4" />
@@ -67,10 +68,10 @@ export function LearnerDashboard() {
 
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {[
-          { label: 'Enrolled Courses', value: String(enrolledCourses.length), meta: 'Check off lessons to progress', icon: BookOpen, tone: 'bg-primary-container text-on-primary-container', to: '/courses' },
-          { label: 'Pending Assignments', value: String(pendingAssignments.length), meta: `${openAssignments.length} total open`, icon: ClipboardList, tone: 'bg-warning-container text-on-warning-container', to: `/courses/${primaryCourse?.id ?? 'c1'}/assignments` },
+          { label: 'Enrolled Courses', value: String(displayCourses.length), meta: 'Check off lessons to progress', icon: BookOpen, tone: 'bg-primary-container text-on-primary-container', to: '/courses' },
+          { label: 'Pending Assignments', value: String(pendingAssignments.length), meta: `${openAssignments.length} total open`, icon: ClipboardList, tone: 'bg-warning-container text-on-warning-container', to: primaryCourse ? `/courses/${primaryCourse.id}/assignments` : '/courses' },
           { label: 'Quiz Average', value: myAttempts.length ? `${avgScore}%` : '—', meta: `${myAttempts.length} attempt(s) logged`, icon: HelpCircle, tone: 'bg-success-container text-on-success-container', to: '/quizzes' },
-          { label: 'Weak Topics to Review', value: String(data.weakTopics.length), meta: 'Targeted practice ready', icon: TrendingUp, tone: 'bg-secondary-container text-on-secondary-container', to: '/progress' },
+          { label: 'Weak Topics to Review', value: String(orgWeakTopics.length), meta: 'Targeted practice ready', icon: TrendingUp, tone: 'bg-secondary-container text-on-secondary-container', to: '/progress' },
         ].map((kpi) => {
           const IconComp = kpi.icon;
           return (
@@ -102,7 +103,7 @@ export function LearnerDashboard() {
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {enrolledCourses.slice(0, 4).map((course) => (
+              {displayCourses.slice(0, 4).map((course) => (
                 <Link
                   key={course.id}
                   to={`/courses/${course.id}`}
@@ -181,7 +182,7 @@ export function LearnerDashboard() {
               Stuck on TaskGroups, hybrid RAG retrieval, or a quiz question? Chat directly with your indexed course notes.
             </p>
             <Link
-              to={`/courses/${primaryCourse?.id ?? 'c1'}/tutor`}
+              to={primaryCourse ? `/courses/${primaryCourse.id}/tutor` : '/courses'}
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-secondary text-on-secondary font-label text-label-md hover:bg-on-secondary-container"
             >
               Open AI Tutor
@@ -197,7 +198,7 @@ export function LearnerDashboard() {
               </Link>
             </div>
             <div className="flex flex-col gap-3">
-              {data.weakTopics.slice(0, 3).map((wt) => (
+              {orgWeakTopics.slice(0, 3).map((wt) => (
                 <div key={wt.id} className="flex flex-col gap-1">
                   <div className="flex items-center justify-between text-body-sm">
                     <span className="font-label text-on-surface truncate">{wt.name}</span>

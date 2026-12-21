@@ -4,11 +4,11 @@ import { useToast } from '@/context/ToastContext';
 
 export function QuizResults() {
   const { id } = useParams();
-  const { data } = useAppData();
+  const { orgQuizzes, orgAttempts, isReadOnly } = useAppData();
   const { showToast } = useToast();
 
-  const quiz = data.quizzes.find((q) => q.id === id);
-  const attempts = data.attempts.filter((a) => a.quizId === id);
+  const quiz = orgQuizzes.find((q) => q.id === id);
+  const attempts = orgAttempts.filter((a) => a.quizId === id);
 
   if (!quiz) {
     return (
@@ -47,6 +47,7 @@ export function QuizResults() {
           </Link>
           <button
             type="button"
+            disabled={isReadOnly}
             onClick={() => showToast('Reminder sent to pending learners.', 'success')}
             className="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container cursor-pointer"
           >

@@ -3,8 +3,8 @@ import { COURSE_TABS } from '@/constants/navigation';
 import { useAuth } from '@/context/AuthContext';
 
 export function CourseTabs({ courseId }: { courseId: string }) {
-  const { currentUser } = useAuth();
-  const role = currentUser?.role ?? 'learner';
+  const { effectiveRole } = useAuth();
+  const role = effectiveRole ?? 'learner';
   const tabs = COURSE_TABS.filter((t) => t.roles.includes(role));
 
   return (

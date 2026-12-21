@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { HelpCircle, Sparkles } from 'lucide-react';
+import { useAppData } from '@/context/AppDataContext';
 
 const FAQS = [
   {
@@ -11,12 +12,14 @@ const FAQS = [
     a: 'No. This unified frontend runs completely offline with deterministic mock AI services so every screen, streaming tutor reply, and quiz generator works out of the box.',
   },
   {
-    q: 'How do I test all three roles?',
-    a: 'Log out from the profile menu and click Admin (Sana Tiwari), Trainer (Rohan Mehta), or Learner (Asha Kulkarni) on the Login screen.',
+    q: 'How do I test all four access experiences?',
+    a: 'Log out from the profile menu and click Admin (Sana Tiwari), Trainer (Rohan Mehta), Learner (Asha Kulkarni), or Super Admin on the Login screen.',
   },
 ];
 
 export function HelpCenter() {
+  const { orgCourses } = useAppData();
+  const tutorPath = orgCourses[0] ? `/courses/${orgCourses[0].id}/tutor` : '/courses';
   return (
     <div className="ml-enter max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 flex flex-col gap-6">
       <header className="flex items-center gap-3">
@@ -44,7 +47,7 @@ export function HelpCenter() {
           <p className="font-body text-body-md text-on-surface">Need help with course content? Ask your AI Tutor directly.</p>
         </div>
         <Link
-          to="/courses/c1/tutor"
+          to={tutorPath}
           className="px-4 py-2 rounded bg-secondary text-on-secondary font-label text-label-sm"
         >
           Open AI Tutor

@@ -5,8 +5,8 @@ import { useAppData } from '@/context/AppDataContext';
 
 export function QuizList({ global = false }: { global?: boolean }) {
   const { id } = useParams();
-  const { data, publishQuiz, deleteQuiz } = useAppData();
-  const quizzes = global || !id ? data.quizzes : data.quizzes.filter((q) => q.courseId === id);
+  const { orgQuizzes, orgCourses, orgAttempts, publishQuiz, deleteQuiz, isReadOnly } = useAppData();
+  const quizzes = global || !id ? orgQuizzes : orgQuizzes.filter((q) => q.courseId === id);
 
   const content = (
     <div className="meridian-enter max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
@@ -52,8 +52,8 @@ export function QuizList({ global = false }: { global?: boolean }) {
                 </tr>
               ) : (
                 quizzes.map((q) => {
-                  const course = data.courses.find((c) => c.id === q.courseId);
-                  const attempts = data.attempts.filter((a) => a.quizId === q.id);
+                  const course = orgCourses.find((c) => c.id === q.courseId);
+                  const attempts = orgAttempts.filter((a) => a.quizId === q.id);
                   const avg =
                     attempts.length > 0
                       ? Math.round(attempts.reduce((s, a) => s + a.scorePercent, 0) / attempts.length)
@@ -92,6 +92,7 @@ export function QuizList({ global = false }: { global?: boolean }) {
                           {q.status === 'Draft' && (
                             <button
                               type="button"
+                              disabled={isReadOnly}
                               onClick={() => publishQuiz(q.id)}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container cursor-pointer"
                             >
@@ -112,6 +113,7 @@ export function QuizList({ global = false }: { global?: boolean }) {
                           </Link>
                           <button
                             type="button"
+                            disabled={isReadOnly}
                             onClick={() => deleteQuiz(q.id)}
                             aria-label={`Delete ${q.title}`}
                             className="p-1.5 rounded text-error hover:bg-error-container cursor-pointer"

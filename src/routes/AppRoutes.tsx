@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RoleBasedRoute } from './RoleBasedRoute';
+import { SuperAdminRoute } from './SuperAdminRoute';
 import { AppLayout } from '@/layouts/AppLayout';
 
 // Auth / Public
@@ -9,6 +10,10 @@ import { Login } from '@/pages/auth/Login';
 import { Signup } from '@/pages/auth/Signup';
 import { AcceptInvitation } from '@/pages/auth/AcceptInvitation';
 
+// Platform (Super Admin)
+import { PlatformConsole } from '@/pages/platform/PlatformConsole';
+import { AIUsageCost } from '@/pages/platform/AIUsageCost';
+
 // Shared
 import { CourseList } from '@/pages/shared/CourseList';
 import { CourseDetail } from '@/pages/shared/CourseDetail';
@@ -16,7 +21,6 @@ import { RoleAssignments, RoleDashboard, RoleQuizzes, RoleSettings } from '@/pag
 
 // Admin
 import { TeamInvitations } from '@/pages/admin/TeamInvitations';
-import { UsageCost } from '@/pages/admin/UsageCost';
 import { Analytics } from '@/pages/admin/Analytics';
 
 // Trainer
@@ -54,6 +58,12 @@ export function AppRoutes() {
       {/* Authenticated shell */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
+          {/* Super Admin Platform Console */}
+          <Route element={<SuperAdminRoute requirePlatformContext />}>
+            <Route path="/platform" element={<PlatformConsole />} />
+            <Route path="/platform/usage" element={<AIUsageCost />} />
+          </Route>
+
           {/* Shared authenticated routes */}
           <Route path="/" element={<RoleDashboard />} />
           <Route path="/courses" element={<CourseList />} />
@@ -66,7 +76,6 @@ export function AppRoutes() {
           {/* Admin-only routes */}
           <Route element={<RoleBasedRoute allowedRoles={['admin']} />}>
             <Route path="/settings/team" element={<TeamInvitations />} />
-            <Route path="/settings/usage" element={<UsageCost />} />
             <Route path="/analytics" element={<Analytics />} />
           </Route>
 

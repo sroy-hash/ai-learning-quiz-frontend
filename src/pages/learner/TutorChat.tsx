@@ -14,6 +14,7 @@ import {
 import { CourseLayout } from '@/layouts/CourseLayout';
 import { RichText } from '@/components/common/RichText';
 import { useAppData } from '@/context/AppDataContext';
+import { useAuth } from '@/context/AuthContext';
 import { mockAskTutor } from '@/services/mockAiService';
 import { SEED_CITATIONS } from '@/data/mock';
 
@@ -29,19 +30,24 @@ export function TutorChat() {
   const prefill = (location.state as { prompt?: string } | null)?.prompt ?? '';
 
   const {
-    data,
+    orgCourses,
+    orgMaterials,
+    orgTutorConversations,
     createTutorConversation,
     appendTutorMessage,
     updateTutorMessage,
     deleteTutorConversation,
+    recordMockAIUsage,
+    isReadOnly,
   } = useAppData();
+  const { authenticatedUser, effectiveOrgId } = useAuth();
 
-  const course = data.courses.find((c) => c.id === id) ?? data.courses[0];
-  const courseMaterials = data.materials.filter((m) => m.courseId === id);
+  const course = orgCourses.find((c) => c.id === id);
+  const courseMaterials = orgMaterials.filter((m) => m.courseId === id);
 
   const [historyOpen, setHistoryOpen] = useState(true);
   const [activeConvId, setActiveConvId] = useState<string>(
-    data.tutorConversations[0]?.id ?? ''
+    orgTutorConversations[0]?.id ?? ''
   );
   const [input, setInput] = useState(prefill);
   const [streaming, setStreaming] = useState(false);
@@ -49,26 +55,37 @@ export function TutorChat() {
   const endRef = useRef<HTMLDivElement>(null);
 
   const activeConv =
-    data.tutorConversations.find((c) => c.id === activeConvId) ??
-    data.tutorConversations[0];
+    orgTutorConversations.find((c) => c.id === activeConvId) ??
+    orgTutorConversations[0];
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [activeConv?.messages.length, streamingText]);
 
   const handleNewChat = () => {
+    if (isReadOnly) return;
     const conv = createTutorConversation(id, 'New study session');
+    if (!conv) return;
     setActiveConvId(conv.id);
     setInput('');
   };
 
   const handleSend = async (promptText?: string) => {
+    if (isReadOnly) return;
     const text = (promptText ?? input).trim();
     if (!text || streaming) return;
+
+    // Capture originating context & stable operationId BEFORE any async work
+    const operationId = `op-tutor-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const originOrgId = effectiveOrgId;
+    const originAccountId = authenticatedUser?.id;
+    const originCourseId = course?.id ?? id;
+    const startedReadOnly = isReadOnly;
 
     let convId = activeConv?.id;
     if (!convId) {
       const conv = createTutorConversation(id, text.slice(0, 32));
+      if (!conv) return;
       convId = conv.id;
       setActiveConvId(convId);
     }
@@ -98,6 +115,18 @@ export function TutorChat() {
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         feedback: null,
       });
+      if (!startedReadOnly && originOrgId && originAccountId) {
+        recordMockAIUsage({
+          operationId,
+          orgId: originOrgId,
+          accountId: originAccountId,
+          courseId: originCourseId,
+          feature: 'ai_tutor',
+          modelId: 'meridian-flash-demo',
+          inputTokens: Math.max(400, Math.round(text.length * 4) + courseMaterials.length * 320),
+          outputTokens: Math.max(180, Math.round(reply.content.length * 1.3)),
+        });
+      }
     } finally {
       setStreaming(false);
       setStreamingText('');
@@ -138,7 +167,7 @@ export function TutorChat() {
                 <p className="px-2 py-1 font-label text-[11px] uppercase tracking-wider text-on-surface-variant">
                   Recent Chats
                 </p>
-                {data.tutorConversations.map((c) => {
+                {orgTutorConversations.map((c) => {
                   const selected = c.id === activeConv?.id;
                   return (
                     <div
@@ -321,15 +350,20 @@ export function TutorChat() {
               className="p-3 sm:p-4 border-t border-outline-variant bg-surface-container-lowest flex items-center gap-2.5"
             >
               <input
+                id="tutor-chat-input"
+                name="tutorPrompt"
                 type="text"
+                aria-label="Ask AI Tutor a question"
+                autoComplete="off"
+                disabled={isReadOnly}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask a question grounded in your course notes..."
+                placeholder={isReadOnly ? 'Read-only View As mode: messaging disabled' : 'Ask a question grounded in your course notes...'}
                 className="flex-1 rounded border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md focus:border-primary focus:outline-none"
               />
               <button
                 type="submit"
-                disabled={streaming || !input.trim()}
+                disabled={streaming || !input.trim() || isReadOnly}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container cursor-pointer"
               >
                 <Send className="w-4 h-4" />

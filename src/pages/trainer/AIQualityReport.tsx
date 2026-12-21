@@ -5,8 +5,8 @@ import { useAppData } from '@/context/AppDataContext';
 
 export function AIQualityReport() {
   const { id = 'c1' } = useParams();
-  const { data, addEvaluationRun } = useAppData();
-  const runs = data.evaluationRuns;
+  const { orgEvaluationRuns, addEvaluationRun, isReadOnly } = useAppData();
+  const runs = orgEvaluationRuns;
   const latest = runs[runs.length - 1];
 
   return (
@@ -24,6 +24,7 @@ export function AIQualityReport() {
           </div>
           <button
             type="button"
+            disabled={isReadOnly}
             onClick={() => addEvaluationRun(id)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container cursor-pointer"
           >

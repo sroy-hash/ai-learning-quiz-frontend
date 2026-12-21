@@ -11,6 +11,7 @@ import type {
 export const SEED_NOTIFICATIONS: NotificationItem[] = [
   {
     id: 'n-1',
+    orgId: 'nisum',
     role: 'trainer',
     kind: 'submission',
     tone: 'warning',
@@ -23,6 +24,7 @@ export const SEED_NOTIFICATIONS: NotificationItem[] = [
   },
   {
     id: 'n-2',
+    orgId: 'nisum',
     role: 'trainer',
     kind: 'error',
     tone: 'error',
@@ -35,6 +37,7 @@ export const SEED_NOTIFICATIONS: NotificationItem[] = [
   },
   {
     id: 'n-3',
+    orgId: 'nisum',
     role: 'trainer',
     kind: 'quiz_ai',
     tone: 'secondary',
@@ -47,6 +50,7 @@ export const SEED_NOTIFICATIONS: NotificationItem[] = [
   },
   {
     id: 'n-4',
+    orgId: 'nisum',
     role: 'learner',
     kind: 'deadline',
     tone: 'warning',
@@ -59,6 +63,7 @@ export const SEED_NOTIFICATIONS: NotificationItem[] = [
   },
   {
     id: 'n-5',
+    orgId: 'nisum',
     role: 'learner',
     kind: 'quiz_done',
     tone: 'success',
@@ -69,26 +74,15 @@ export const SEED_NOTIFICATIONS: NotificationItem[] = [
     actionLabel: 'View Result',
     targetPath: '/attempts/attempt-week3',
   },
-  {
-    id: 'n-6',
-    role: 'admin',
-    kind: 'quality',
-    tone: 'primary',
-    title: 'AI usage reached 68% of monthly budget',
-    description: '1,240 requests logged across 6 active courses this billing cycle.',
-    time: '3 hrs ago',
-    read: false,
-    actionLabel: 'View Usage',
-    targetPath: '/settings/usage',
-  },
 ];
 
 export const SEED_ACTIVITIES: ActivityItem[] = [
-  { id: 'act-1', icon: 'assignment_turned_in', tone: 'success', text: 'Asha Kulkarni submitted RAG Chunking Benchmark.', timeAgo: '18m ago', role: 'all' },
-  { id: 'act-2', icon: 'quiz', tone: 'secondary', text: 'Meera Nair scored 100% on Week 3 Quiz — AsyncIO & Concurrency.', timeAgo: '1h ago', role: 'all' },
-  { id: 'act-3', icon: 'upload_file', tone: 'primary', text: 'Rohan Mehta uploaded tool_calling_patterns.md to CRS-101.', timeAgo: '3h ago', role: 'all' },
-  { id: 'act-4', icon: 'person_add', tone: 'primary', text: 'Sana Tiwari invited arjun.kapoor@nisum.com as Trainer.', timeAgo: '5h ago', role: 'admin' },
-  { id: 'act-5', icon: 'verified', tone: 'success', text: 'AI Quality Evaluation Run #4 completed with 94.2% faithfulness.', timeAgo: 'Yesterday', role: 'trainer' },
+  { id: 'act-1', orgId: 'nisum', icon: 'assignment_turned_in', tone: 'success', text: 'Asha Kulkarni submitted RAG Chunking Benchmark.', timeAgo: '18m ago', role: 'all' },
+  { id: 'act-2', orgId: 'nisum', icon: 'quiz', tone: 'secondary', text: 'Meera Nair scored 100% on Week 3 Quiz — AsyncIO & Concurrency.', timeAgo: '1h ago', role: 'all' },
+  { id: 'act-3', orgId: 'nisum', icon: 'upload_file', tone: 'primary', text: 'Rohan Mehta uploaded tool_calling_patterns.md to CRS-101.', timeAgo: '3h ago', role: 'all' },
+  { id: 'act-4', orgId: 'nisum', icon: 'person_add', tone: 'primary', text: 'Sana Tiwari invited arjun.kapoor@nisum.com as Trainer.', timeAgo: '5h ago', role: 'admin' },
+  { id: 'act-5', orgId: 'nisum', icon: 'verified', tone: 'success', text: 'AI Quality Evaluation Run #4 completed with 94.2% faithfulness.', timeAgo: 'Yesterday', role: 'trainer' },
+  { id: 'act-ma-1', orgId: 'meridian', icon: 'quiz', tone: 'success', text: 'Vikram Rao scored 90% on Agentic Safety & Stop Conditions Check.', timeAgo: '2h ago', role: 'all' },
 ];
 
 export const SEED_EVALUATION_RUNS: EvaluationRun[] = [

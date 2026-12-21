@@ -6,7 +6,14 @@ import { useAuth } from '@/context/AuthContext';
 import type { UserRole } from '@/types';
 
 export function TeamInvitations() {
-  const { data, updateMemberRole, createInvitation, deleteInvitation } = useAppData();
+  const {
+    orgMembers,
+    orgInvitations,
+    updateMemberRole,
+    createInvitation,
+    deleteInvitation,
+    isReadOnly,
+  } = useAppData();
   const { currentUser } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get('tab') === 'invitations' ? 'invitations' : 'members';
@@ -16,8 +23,8 @@ export function TeamInvitations() {
 
   const handleInvite = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !email.includes('@')) return;
-    createInvitation(email, inviteRole, currentUser?.name ?? 'Sana Tiwari');
+    if (isReadOnly || !email.trim() || !email.includes('@')) return;
+    createInvitation(email, inviteRole, currentUser?.name ?? 'Admin');
     setEmail('');
   };
 
@@ -42,7 +49,7 @@ export function TeamInvitations() {
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            Members ({data.members.length})
+            Members ({orgMembers.length})
           </button>
           <button
             type="button"
@@ -53,7 +60,7 @@ export function TeamInvitations() {
                 : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            Invitations ({data.invitations.length})
+            Invitations ({orgInvitations.length})
           </button>
         </div>
       </section>
@@ -72,42 +79,66 @@ export function TeamInvitations() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
-                {data.members.map((m) => (
-                  <tr key={m.id} className="hover:bg-surface-container-low/40">
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center shrink-0">
-                          {m.initials}
-                        </span>
-                        <div>
-                          <p className="font-label text-label-md text-on-surface">{m.name}</p>
-                          <p className="font-body text-[11px] text-on-surface-variant">Joined {m.joinedAt}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5 font-body text-body-sm text-on-surface-variant">{m.email}</td>
-                    <td className="px-5 py-3.5">
-                      <select
-                        value={m.role}
-                        aria-label={`Role for ${m.name}`}
-                        onChange={(e) => updateMemberRole(m.id, e.target.value as UserRole)}
-                        className="rounded border border-outline-variant bg-surface px-2.5 py-1 font-label text-label-sm text-on-surface focus:border-primary focus:outline-none"
-                      >
-                        <option value="admin">Admin</option>
-                        <option value="trainer">Trainer</option>
-                        <option value="learner">Learner</option>
-                      </select>
-                    </td>
-                    <td className="px-5 py-3.5 font-body text-body-sm text-on-surface tabular-nums">
-                      {m.enrolledCourseIds.length}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span className="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-[11px]">
-                        {m.status}
-                      </span>
+                {orgMembers.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="px-5 py-10 text-center font-body text-body-md text-on-surface-variant"
+                    >
+                      No members in this organisation yet.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  orgMembers.map((m) => (
+                    <tr key={m.id} className="hover:bg-surface-container-low/40">
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-8 h-8 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center shrink-0">
+                            {m.initials}
+                          </span>
+                          <div>
+                            <p className="font-label text-label-md text-on-surface">{m.name}</p>
+                            <p className="font-body text-[11px] text-on-surface-variant">
+                              Joined {m.joinedAt}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5 font-body text-body-sm text-on-surface-variant">
+                        {m.email}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <select
+                          id={`member-role-${m.id}`}
+                          name={`memberRole-${m.id}`}
+                          value={m.orgRole}
+                          disabled={isReadOnly}
+                          aria-label={`Role for ${m.name}`}
+                          onChange={(e) => updateMemberRole(m.id, e.target.value as UserRole)}
+                          className="rounded border border-outline-variant bg-surface px-2.5 py-1 font-label text-label-sm text-on-surface focus:border-primary focus:outline-none disabled:opacity-60"
+                        >
+                          <option value="admin">Admin</option>
+                          <option value="trainer">Trainer</option>
+                          <option value="learner">Learner</option>
+                        </select>
+                      </td>
+                      <td className="px-5 py-3.5 font-body text-body-sm text-on-surface tabular-nums">
+                        {m.enrolledCourseIds.length}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span
+                          className={`px-2 py-0.5 rounded-full font-label text-[11px] ${
+                            m.accountStatus === 'Inactive'
+                              ? 'bg-error-container text-on-error-container'
+                              : 'bg-success-container text-on-success-container'
+                          }`}
+                        >
+                          {m.accountStatus ?? m.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -123,12 +154,15 @@ export function TeamInvitations() {
                 </label>
                 <input
                   id="invite-email"
+                  name="inviteEmail"
                   type="email"
                   required
+                  autoComplete="email"
+                  disabled={isReadOnly}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="colleague@company.com"
-                  className="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
+                  className="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none disabled:opacity-60"
                 />
               </div>
               <div className="md:col-span-3 flex flex-col gap-1">
@@ -137,9 +171,11 @@ export function TeamInvitations() {
                 </label>
                 <select
                   id="invite-role"
+                  name="inviteRole"
+                  disabled={isReadOnly}
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value as UserRole)}
-                  className="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
+                  className="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none disabled:opacity-60"
                 >
                   <option value="learner">Learner</option>
                   <option value="trainer">Trainer</option>
@@ -149,6 +185,7 @@ export function TeamInvitations() {
               <div className="md:col-span-3">
                 <button
                   type="submit"
+                  disabled={isReadOnly}
                   className="w-full inline-flex items-center justify-center gap-1.5 rounded bg-primary text-on-primary px-4 py-2.5 font-label text-label-md hover:bg-on-primary-container cursor-pointer"
                 >
                   <Icon name="send" className="text-[18px]" />
@@ -171,44 +208,60 @@ export function TeamInvitations() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant">
-                  {data.invitations.map((inv) => (
-                    <tr key={inv.id} className="hover:bg-surface-container-low/40">
-                      <td className="px-5 py-3.5">
-                        <p className="font-label text-label-md text-on-surface">{inv.email}</p>
-                        <p className="font-mono text-[11px] text-on-surface-variant">{inv.token}</p>
-                      </td>
-                      <td className="px-5 py-3.5 font-body text-body-sm capitalize text-on-surface">{inv.role}</td>
-                      <td className="px-5 py-3.5 font-body text-body-sm text-on-surface-variant">{inv.invitedBy}</td>
-                      <td className="px-5 py-3.5">
-                        <span
-                          className={`px-2 py-0.5 rounded-full font-label text-[11px] ${
-                            inv.status === 'Accepted'
-                              ? 'bg-success-container text-on-success-container'
-                              : 'bg-warning-container text-on-warning-container'
-                          }`}
-                        >
-                          {inv.status}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3.5 text-right">
-                        <div className="inline-flex items-center gap-3">
-                          <Link
-                            to={`/invite/${inv.token}`}
-                            className="font-label text-label-sm text-primary hover:underline"
-                          >
-                            Preview Link
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => deleteInvitation(inv.id)}
-                            className="font-label text-label-sm text-error hover:underline cursor-pointer"
-                          >
-                            Revoke
-                          </button>
-                        </div>
+                  {orgInvitations.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={5}
+                        className="px-5 py-10 text-center font-body text-body-md text-on-surface-variant"
+                      >
+                        No invitations sent in this organisation yet.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    orgInvitations.map((inv) => (
+                      <tr key={inv.id} className="hover:bg-surface-container-low/40">
+                        <td className="px-5 py-3.5">
+                          <p className="font-label text-label-md text-on-surface">{inv.email}</p>
+                          <p className="font-mono text-[11px] text-on-surface-variant">{inv.token}</p>
+                        </td>
+                        <td className="px-5 py-3.5 font-body text-body-sm capitalize text-on-surface">
+                          {inv.role}
+                        </td>
+                        <td className="px-5 py-3.5 font-body text-body-sm text-on-surface-variant">
+                          {inv.invitedBy}
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-full font-label text-[11px] ${
+                              inv.status === 'Accepted'
+                                ? 'bg-success-container text-on-success-container'
+                                : 'bg-warning-container text-on-warning-container'
+                            }`}
+                          >
+                            {inv.status}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 text-right">
+                          <div className="inline-flex items-center gap-3">
+                            <Link
+                              to={`/invite/${inv.token}`}
+                              className="font-label text-label-sm text-primary hover:underline"
+                            >
+                              Preview Link
+                            </Link>
+                            <button
+                              type="button"
+                              disabled={isReadOnly}
+                              onClick={() => deleteInvitation(inv.id)}
+                              className="font-label text-label-sm text-error hover:underline cursor-pointer disabled:opacity-50"
+                            >
+                              Revoke
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

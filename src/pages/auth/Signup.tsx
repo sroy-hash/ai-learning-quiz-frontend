@@ -48,8 +48,10 @@ export function Signup() {
             <label htmlFor="signup-name" className="font-label text-label-md text-on-surface">Full name</label>
             <input
               id="signup-name"
+              name="fullName"
               type="text"
               required
+              autoComplete="name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Priya Sharma"
@@ -61,8 +63,10 @@ export function Signup() {
             <label htmlFor="signup-email" className="font-label text-label-md text-on-surface">Work email</label>
             <input
               id="signup-email"
+              name="email"
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="priya@company.com"
@@ -74,6 +78,7 @@ export function Signup() {
             <label htmlFor="signup-role" className="font-label text-label-md text-on-surface">Workspace role</label>
             <select
               id="signup-role"
+              name="role"
               value={role}
               onChange={(e) => setRole(e.target.value as UserRole)}
               className="w-full rounded border border-outline-variant bg-surface/75 px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
@@ -90,8 +95,10 @@ export function Signup() {
             </label>
             <input
               id="signup-password"
+              name="password"
               type="password"
               required
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded border border-outline-variant bg-surface/75 px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"

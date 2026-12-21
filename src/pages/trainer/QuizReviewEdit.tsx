@@ -2,16 +2,18 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2, RefreshCw, Save, Trash2 } from 'lucide-react';
 import { useAppData } from '@/context/AppDataContext';
+import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { mockRegenerateQuestion } from '@/services/mockAiService';
 
 export function QuizReviewEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { data, updateQuiz, updateQuizQuestions, publishQuiz } = useAppData();
+  const { orgQuizzes, updateQuiz, updateQuizQuestions, publishQuiz, recordMockAIUsage, isReadOnly } = useAppData();
+  const { authenticatedUser, effectiveOrgId } = useAuth();
   const { showToast } = useToast();
 
-  const quiz = data.quizzes.find((q) => q.id === id);
+  const quiz = orgQuizzes.find((q) => q.id === id);
   const [title, setTitle] = useState(quiz?.title ?? '');
   const [regenId, setRegenId] = useState<string | null>(null);
 
@@ -43,6 +45,11 @@ export function QuizReviewEdit() {
   };
 
   const handleRegenerate = async (qId: string, topic: string) => {
+    if (isReadOnly) return;
+    const operationId = `op-regen-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const originOrgId = effectiveOrgId;
+    const originAccountId = authenticatedUser?.id;
+    const originCourseId = quiz.courseId;
     setRegenId(qId);
     try {
       const fresh = await mockRegenerateQuestion(topic, quiz.difficulty, quiz.sourceDocs?.[0]);
@@ -50,6 +57,18 @@ export function QuizReviewEdit() {
         quiz.id,
         quiz.questions.map((q) => (q.id === qId ? { ...fresh, id: qId } : q))
       );
+      if (originOrgId && originAccountId) {
+        recordMockAIUsage({
+          operationId,
+          orgId: originOrgId,
+          accountId: originAccountId,
+          courseId: originCourseId,
+          feature: 'question_regeneration',
+          modelId: 'meridian-flash-demo',
+          inputTokens: 2900,
+          outputTokens: 920,
+        });
+      }
       showToast('Question regenerated with updated rationale.', 'success');
     } finally {
       setRegenId(null);
@@ -82,6 +101,8 @@ export function QuizReviewEdit() {
             </span>
           </div>
           <input
+            id={`quiz-edit-title-${quiz.id}`}
+            name="quizTitle"
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -94,6 +115,7 @@ export function QuizReviewEdit() {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
+            disabled={isReadOnly}
             onClick={() => {
               updateQuiz(quiz.id, { title });
               showToast('Quiz changes saved.', 'success');
@@ -105,6 +127,7 @@ export function QuizReviewEdit() {
           </button>
           <button
             type="button"
+            disabled={isReadOnly}
             onClick={() => {
               updateQuiz(quiz.id, { title });
               publishQuiz(quiz.id);
@@ -134,7 +157,7 @@ export function QuizReviewEdit() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  disabled={regenId === q.id}
+                  disabled={regenId === q.id || isReadOnly}
                   onClick={() => handleRegenerate(q.id, q.topic)}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-outline-variant font-label text-label-sm text-on-surface hover:border-primary cursor-pointer"
                 >
@@ -145,6 +168,7 @@ export function QuizReviewEdit() {
                   type="button"
                   onClick={() => handleDelete(q.id)}
                   aria-label="Delete question"
+                  disabled={isReadOnly}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-error/40 text-error font-label text-label-sm hover:bg-error-container cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -153,6 +177,9 @@ export function QuizReviewEdit() {
             </div>
 
             <textarea
+              id={`question-prompt-${q.id}`}
+              name={`questionPrompt-${q.id}`}
+              aria-label={`Question ${idx + 1} prompt`}
               rows={2}
               value={q.prompt}
               onChange={(e) => handlePromptChange(q.id, e.target.value)}
@@ -170,6 +197,7 @@ export function QuizReviewEdit() {
                   }`}
                 >
                   <input
+                    id={`correct-${q.id}-${optIdx}`}
                     type="radio"
                     name={`correct-${q.id}`}
                     checked={optIdx === q.correctIndex}
@@ -184,7 +212,10 @@ export function QuizReviewEdit() {
                     aria-label={`Mark option ${optIdx + 1} as correct`}
                   />
                   <input
+                    id={`option-${q.id}-${optIdx}`}
+                    name={`option-${q.id}-${optIdx}`}
                     type="text"
+                    aria-label={`Question ${idx + 1} option ${optIdx + 1}`}
                     value={opt}
                     onChange={(e) => handleOptionChange(q.id, optIdx, e.target.value)}
                     className="flex-1 bg-transparent font-body text-body-sm text-on-surface focus:outline-none"

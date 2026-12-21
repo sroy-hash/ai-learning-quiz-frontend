@@ -8,9 +8,9 @@ import type { MaterialItem } from '@/types';
 
 export function MaterialUpload() {
   const { id = 'c1' } = useParams();
-  const { data, addMaterial, retryMaterial, deleteMaterial } = useAppData();
+  const { orgMaterials, addMaterial, retryMaterial, deleteMaterial, isReadOnly } = useAppData();
   const { currentUser } = useAuth();
-  const courseMaterials = data.materials.filter((m) => m.courseId === id);
+  const courseMaterials = orgMaterials.filter((m) => m.courseId === id);
 
   const [title, setTitle] = useState('');
   const [fileType, setFileType] = useState<MaterialItem['fileType']>('PDF');
@@ -54,6 +54,7 @@ export function MaterialUpload() {
               <label htmlFor="mat-title" className="font-label text-label-sm text-on-surface-variant">File name</label>
               <input
                 id="mat-title"
+                name="materialTitle"
                 type="text"
                 required
                 value={title}
@@ -66,6 +67,7 @@ export function MaterialUpload() {
               <label htmlFor="mat-type" className="font-label text-label-sm text-on-surface-variant">Format</label>
               <select
                 id="mat-type"
+                name="materialType"
                 value={fileType}
                 onChange={(e) => setFileType(e.target.value as MaterialItem['fileType'])}
                 className="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
@@ -80,6 +82,7 @@ export function MaterialUpload() {
             <div className="md:col-span-3">
               <button
                 type="submit"
+                disabled={isReadOnly}
                 className="w-full inline-flex items-center justify-center gap-1.5 rounded bg-primary text-on-primary px-4 py-2.5 font-label text-label-md hover:bg-on-primary-container cursor-pointer"
               >
                 <Icon name="cloud_upload" className="text-[18px]" />
@@ -145,6 +148,7 @@ export function MaterialUpload() {
                           {m.status === 'Failed' && (
                             <button
                               type="button"
+                              disabled={isReadOnly}
                               onClick={() => retryMaterial(m.id)}
                               className="font-label text-label-sm text-primary hover:underline cursor-pointer"
                             >
@@ -153,6 +157,7 @@ export function MaterialUpload() {
                           )}
                           <button
                             type="button"
+                            disabled={isReadOnly}
                             onClick={() => deleteMaterial(m.id)}
                             className="font-label text-label-sm text-error hover:underline cursor-pointer"
                           >

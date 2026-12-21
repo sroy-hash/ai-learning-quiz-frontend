@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 
 export function LearnerSettings() {
-  const { currentUser, updateCurrentUser } = useAuth();
+  const { currentUser, updateCurrentUser, isReadOnly } = useAuth();
   const [name, setName] = useState(currentUser?.name ?? 'Asha Kulkarni');
   const [weeklyGoal, setWeeklyGoal] = useState(currentUser?.weeklyGoalSessions ?? 5);
   const [emailReminders, setEmailReminders] = useState(currentUser?.preferences?.emailReminders ?? true);
@@ -10,6 +10,7 @@ export function LearnerSettings() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isReadOnly) return;
     updateCurrentUser({
       name,
       weeklyGoalSessions: weeklyGoal,
@@ -38,7 +39,9 @@ export function LearnerSettings() {
           <label htmlFor="ls-name" className="font-label text-label-md text-on-surface">Full Name</label>
           <input
             id="ls-name"
+            name="fullName"
             type="text"
+            autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md focus:border-primary focus:outline-none"
@@ -51,6 +54,7 @@ export function LearnerSettings() {
           </label>
           <input
             id="ls-goal"
+            name="weeklyGoalSessions"
             type="range"
             min={1}
             max={10}
@@ -61,12 +65,12 @@ export function LearnerSettings() {
         </div>
 
         <div className="flex flex-col gap-2.5 pt-2 border-t border-outline-variant">
-          <label className="flex items-center gap-2.5 font-body text-body-md cursor-pointer">
-            <input type="checkbox" checked={emailReminders} onChange={(e) => setEmailReminders(e.target.checked)} className="accent-primary" />
+          <label htmlFor="ls-email-reminders" className="flex items-center gap-2.5 font-body text-body-md cursor-pointer">
+            <input id="ls-email-reminders" name="emailReminders" type="checkbox" checked={emailReminders} onChange={(e) => setEmailReminders(e.target.checked)} className="accent-primary" />
             Assignment &amp; quiz deadline reminders
           </label>
-          <label className="flex items-center gap-2.5 font-body text-body-md cursor-pointer">
-            <input type="checkbox" checked={autosaveQuizzes} onChange={(e) => setAutosaveQuizzes(e.target.checked)} className="accent-primary" />
+          <label htmlFor="ls-autosave-quizzes" className="flex items-center gap-2.5 font-body text-body-md cursor-pointer">
+            <input id="ls-autosave-quizzes" name="autosaveQuizzes" type="checkbox" checked={autosaveQuizzes} onChange={(e) => setAutosaveQuizzes(e.target.checked)} className="accent-primary" />
             Autosave quiz answers locally while attempting
           </label>
         </div>
@@ -74,6 +78,7 @@ export function LearnerSettings() {
         <div className="flex justify-end">
           <button
             type="submit"
+            disabled={isReadOnly}
             className="px-5 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container cursor-pointer"
           >
             Save preferences

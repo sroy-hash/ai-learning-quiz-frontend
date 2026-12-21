@@ -6,8 +6,8 @@ import { useAppData } from '@/context/AppDataContext';
 
 export function Topics() {
   const { id = 'c1' } = useParams();
-  const { data, addTopic, deleteTopic } = useAppData();
-  const courseTopics = data.topics.filter((t) => t.courseId === id);
+  const { orgTopics, addTopic, deleteTopic, isReadOnly } = useAppData();
+  const courseTopics = orgTopics.filter((t) => t.courseId === id);
 
   const [title, setTitle] = useState('');
   const [summary, setSummary] = useState('');
@@ -36,6 +36,7 @@ export function Topics() {
               <label htmlFor="topic-title" className="font-label text-label-sm text-on-surface-variant">Topic name</label>
               <input
                 id="topic-title"
+                name="topicTitle"
                 type="text"
                 required
                 value={title}
@@ -48,6 +49,7 @@ export function Topics() {
               <label htmlFor="topic-summary" className="font-label text-label-sm text-on-surface-variant">Description</label>
               <input
                 id="topic-summary"
+                name="topicSummary"
                 type="text"
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
@@ -58,6 +60,7 @@ export function Topics() {
             <div className="md:col-span-2">
               <button
                 type="submit"
+                disabled={isReadOnly}
                 className="w-full inline-flex items-center justify-center gap-1 rounded bg-primary text-on-primary px-4 py-2.5 font-label text-label-md hover:bg-on-primary-container cursor-pointer"
               >
                 <Icon name="add" className="text-[18px]" />
@@ -79,6 +82,7 @@ export function Topics() {
                 </span>
                 <button
                   type="button"
+                  disabled={isReadOnly}
                   onClick={() => deleteTopic(topic.id)}
                   className="font-label text-[11px] text-error hover:underline cursor-pointer"
                 >

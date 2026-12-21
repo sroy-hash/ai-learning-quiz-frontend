@@ -13,18 +13,28 @@ import { useAppData } from '@/context/AppDataContext';
 import { useAuth } from '@/context/AuthContext';
 
 export function TrainerDashboard() {
-  const { data } = useAppData();
+  const {
+    orgCourses,
+    orgMaterials,
+    orgQuizzes,
+    orgAttempts,
+    orgAssignments,
+    orgSubmissions,
+    orgMembers,
+    orgEvaluationRuns,
+  } = useAppData();
   const { currentUser } = useAuth();
 
-  const pendingSubmissions = data.submissions.filter((s) => s.status === 'Submitted');
-  const draftQuizzes = data.quizzes.filter((q) => q.status === 'Draft');
-  const failedMaterials = data.materials.filter((m) => m.status === 'Failed');
-  const totalLearners = data.courses.reduce((s, c) => s + c.enrolledCount, 0);
+  const primaryCourseId = orgCourses[0]?.id ?? null;
+  const pendingSubmissions = orgSubmissions.filter((s) => s.status === 'Submitted');
+  const draftQuizzes = orgQuizzes.filter((q) => q.status === 'Draft');
+  const failedMaterials = orgMaterials.filter((m) => m.status === 'Failed');
+  const totalLearners = orgCourses.reduce((s, c) => s + c.enrolledCount, 0);
   const avgQuizScore =
-    data.attempts.length > 0
-      ? Math.round(data.attempts.reduce((s, a) => s + a.scorePercent, 0) / data.attempts.length)
-      : 85;
-  const latestEval = data.evaluationRuns[data.evaluationRuns.length - 1];
+    orgAttempts.length > 0
+      ? Math.round(orgAttempts.reduce((s, a) => s + a.scorePercent, 0) / orgAttempts.length)
+      : 0;
+  const latestEval = orgEvaluationRuns[orgEvaluationRuns.length - 1];
 
   return (
     <div className="meridian-enter max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 flex flex-col gap-6">
@@ -42,14 +52,14 @@ export function TrainerDashboard() {
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            to="/courses/c1/material"
+            to={primaryCourseId ? `/courses/${primaryCourseId}/material` : '/courses'}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-outline-variant bg-surface-container-lowest font-label text-label-md text-on-surface hover:border-primary hover:text-primary"
           >
             <FileUp className="w-4 h-4" aria-hidden="true" />
             Upload Material
           </Link>
           <Link
-            to="/courses/c1/quizzes/new"
+            to={primaryCourseId ? `/courses/${primaryCourseId}/quizzes/new` : '/courses'}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container"
           >
             <Sparkles className="w-4 h-4" aria-hidden="true" />
@@ -60,10 +70,10 @@ export function TrainerDashboard() {
 
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {[
-          { label: 'Active Courses', value: String(data.courses.filter((c) => c.status === 'Active').length), meta: `${data.materials.filter((m) => m.status === 'Ready').length} materials ready`, icon: BookOpen, tone: 'bg-primary-container text-on-primary-container', to: '/courses' },
-          { label: 'Enrolled Seats', value: String(totalLearners), meta: `${data.members.filter((m) => m.role === 'learner').length} active learners`, icon: Users, tone: 'bg-secondary-container text-on-secondary-container', to: '/courses/c1/learners' },
-          { label: 'Pending Grading', value: String(pendingSubmissions.length), meta: `${draftQuizzes.length} quiz drafts`, icon: ClipboardCheck, tone: 'bg-warning-container text-on-warning-container', to: pendingSubmissions[0] ? `/assignments/${pendingSubmissions[0].assignmentId}/submissions` : '/courses/c1/assignments' },
-          { label: 'Avg Cohort Score', value: `${avgQuizScore}%`, meta: `AI Quality ${latestEval?.compositeScore ?? 91.6}%`, icon: HelpCircle, tone: 'bg-success-container text-on-success-container', to: '/courses/c1/evaluation' },
+          { label: 'Active Courses', value: String(orgCourses.filter((c) => c.status === 'Active').length), meta: `${orgMaterials.filter((m) => m.status === 'Ready').length} materials ready`, icon: BookOpen, tone: 'bg-primary-container text-on-primary-container', to: '/courses' },
+          { label: 'Enrolled Seats', value: String(totalLearners), meta: `${orgMembers.filter((m) => m.orgRole === 'learner').length} active learners`, icon: Users, tone: 'bg-secondary-container text-on-secondary-container', to: primaryCourseId ? `/courses/${primaryCourseId}/learners` : '/courses' },
+          { label: 'Pending Grading', value: String(pendingSubmissions.length), meta: `${draftQuizzes.length} quiz drafts`, icon: ClipboardCheck, tone: 'bg-warning-container text-on-warning-container', to: pendingSubmissions[0] ? `/assignments/${pendingSubmissions[0].assignmentId}/submissions` : primaryCourseId ? `/courses/${primaryCourseId}/assignments` : '/courses' },
+          { label: 'Avg Cohort Score', value: orgAttempts.length > 0 ? `${avgQuizScore}%` : '—', meta: `AI Quality ${latestEval?.compositeScore ?? '—'}%`, icon: HelpCircle, tone: 'bg-success-container text-on-success-container', to: primaryCourseId ? `/courses/${primaryCourseId}/evaluation` : '/courses' },
         ].map((kpi) => {
           const IconComp = kpi.icon;
           return (
@@ -97,7 +107,7 @@ export function TrainerDashboard() {
 
             <div className="flex flex-col gap-3">
               {pendingSubmissions.slice(0, 3).map((sub) => {
-                const assign = data.assignments.find((a) => a.id === sub.assignmentId);
+                const assign = orgAssignments.find((a) => a.id === sub.assignmentId);
                 return (
                   <div
                     key={sub.id}
@@ -183,7 +193,7 @@ export function TrainerDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline-variant">
-                  {data.attempts.slice(0, 5).map((att) => (
+                  {orgAttempts.slice(0, 5).map((att) => (
                     <tr key={att.id} className="hover:bg-surface-container-low/40">
                       <td className="px-5 py-3 font-label text-label-md text-on-surface">{att.userName}</td>
                       <td className="px-5 py-3">
@@ -209,7 +219,7 @@ export function TrainerDashboard() {
           <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col gap-3">
             <h2 className="font-title text-title-md text-on-surface">Your Courses</h2>
             <div className="flex flex-col gap-3">
-              {data.courses.slice(0, 4).map((c) => (
+              {orgCourses.slice(0, 4).map((c) => (
                 <div key={c.id} className="rounded-md border border-outline-variant p-3.5 flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -235,7 +245,7 @@ export function TrainerDashboard() {
           <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h2 className="font-title text-title-md text-on-surface">AI Quality Snapshot</h2>
-              <Link to="/courses/c1/evaluation" className="font-label text-label-sm text-primary hover:underline">
+              <Link to={primaryCourseId ? `/courses/${primaryCourseId}/evaluation` : '/courses'} className="font-label text-label-sm text-primary hover:underline">
                 Full Report
               </Link>
             </div>

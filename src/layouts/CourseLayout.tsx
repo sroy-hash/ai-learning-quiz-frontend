@@ -6,10 +6,19 @@ import { Icon } from '@/components/common/Icon';
 
 export function CourseLayout({ children }: { children: React.ReactNode }) {
   const { id } = useParams();
-  const { data } = useAppData();
-  const course = data.courses.find((c) => c.id === id) ?? data.courses[0];
+  const { orgCourses } = useAppData();
+  const course = orgCourses.find((c) => c.id === id);
 
-  if (!course) return null;
+  if (!course) {
+    return (
+      <div className="max-w-xl mx-auto py-16 px-4 text-center flex flex-col gap-3">
+        <h2 className="font-headline text-headline-md text-on-surface">Course not found in this organisation</h2>
+        <p className="font-body text-body-sm text-on-surface-variant">
+          This course does not exist or belongs to a different organisation.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-w-0">

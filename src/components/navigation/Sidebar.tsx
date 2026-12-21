@@ -1,6 +1,11 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, LogOut, X } from 'lucide-react';
-import { getNavForRole, ROLE_LABELS, type NavItemConfig } from '@/constants/navigation';
+import {
+  getNavForRole,
+  PLATFORM_NAV,
+  ROLE_LABELS,
+  type NavItemConfig,
+} from '@/constants/navigation';
 import { useAppData } from '@/context/AppDataContext';
 import { useAuth } from '@/context/AuthContext';
 import { Icon } from '@/components/common/Icon';
@@ -13,35 +18,67 @@ interface SidebarProps {
 }
 
 export function Sidebar({ collapsed, onToggleCollapse, mobile = false, onCloseMobile }: SidebarProps) {
-  const { currentUser, logout } = useAuth();
-  const { data } = useAppData();
+  const {
+    authenticatedUser,
+    effectiveUser,
+    effectiveRole,
+    isSuperAdmin,
+    selectedOrgId,
+    isReadOnly,
+    logout,
+  } = useAuth();
+  const { orgCourses, orgAssignments, orgSubmissions, orgQuizzes } = useAppData();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const role = currentUser?.role ?? 'learner';
-  const navItems = getNavForRole(role);
+  const isPlatformMode = isSuperAdmin && !selectedOrgId && !isReadOnly;
   const isCollapsed = mobile ? false : collapsed;
+  const primaryCourseId = orgCourses[0]?.id ?? null;
 
-  const workspaceItems = navItems.filter((i) => !i.section || i.section === 'workspace');
+  const navItems = isPlatformMode
+    ? PLATFORM_NAV
+    : effectiveRole
+    ? getNavForRole(effectiveRole, primaryCourseId)
+    : [];
+
+  const workspaceItems = navItems.filter(
+    (i) => !i.section || i.section === 'workspace' || i.section === 'platform'
+  );
   const adminItems = navItems.filter((i) => i.section === 'admin');
   const footerItems = navItems.filter((i) => i.section === 'footer');
 
-  const pendingAssignmentsCount = data.assignments.filter((a) => {
+  const pendingAssignmentsCount = orgAssignments.filter((a) => {
     if (a.status === 'Draft') return false;
-    const sub = data.submissions.find((s) => s.assignmentId === a.id && s.learnerId === currentUser?.id);
+    const sub = orgSubmissions.find(
+      (s) => s.assignmentId === a.id && s.learnerId === effectiveUser?.id
+    );
     return !sub;
   }).length;
-  const pendingGradingCount = data.submissions.filter((s) => s.status === 'Submitted').length;
-  const draftQuizzesCount = data.quizzes.filter((q) => q.status === 'Draft').length;
+  const pendingGradingCount = orgSubmissions.filter((s) => s.status === 'Submitted').length;
+  const draftQuizzesCount = orgQuizzes.filter((q) => q.status === 'Draft').length;
 
   const getBadge = (item: NavItemConfig) => {
-    if (item.badgeKey === 'pendingAssignments' && pendingAssignmentsCount > 0) return pendingAssignmentsCount;
-    if (item.badgeKey === 'pendingGrading' && pendingGradingCount > 0) return pendingGradingCount;
+    if (item.badgeKey === 'pendingAssignments' && pendingAssignmentsCount > 0)
+      return pendingAssignmentsCount;
+    if (item.badgeKey === 'pendingGrading' && pendingGradingCount > 0)
+      return pendingGradingCount;
     if (item.badgeKey === 'draftQuizzes' && draftQuizzesCount > 0) return draftQuizzesCount;
     return undefined;
   };
 
   const isActiveItem = (item: NavItemConfig) => {
+    if (isPlatformMode) {
+      if (item.path === '/platform/usage') {
+        return location.pathname === '/platform/usage';
+      }
+      if (item.anchorId === 'overview') {
+        return location.pathname === '/platform' && (!location.hash || location.hash === '#overview');
+      }
+      if (item.anchorId) {
+        return location.pathname === '/platform' && location.hash === `#${item.anchorId}`;
+      }
+    }
+
     const cleanPath = item.path.split('?')[0];
     if (item.path.includes('?tab=invitations')) {
       return location.pathname === '/settings/team' && location.search.includes('tab=invitations');
@@ -51,15 +88,53 @@ export function Sidebar({ collapsed, onToggleCollapse, mobile = false, onCloseMo
     }
     if (cleanPath === '/') return location.pathname === '/';
     if (location.pathname === cleanPath) return true;
-    if (item.matchPrefixes) {
+    if (item.matchPrefixes && item.matchPrefixes.length > 0) {
       return item.matchPrefixes.some((prefix) => location.pathname.startsWith(prefix));
     }
     return false;
   };
 
+  const handlePlatformAnchor = (anchorId: string) => {
+    if (mobile) onCloseMobile?.();
+    if (location.pathname !== '/platform') {
+      navigate(anchorId === 'overview' ? '/platform' : `/platform#${anchorId}`);
+      window.setTimeout(() => {
+        const el = document.getElementById(anchorId);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+      return;
+    }
+    navigate(anchorId === 'overview' ? '/platform' : `/platform#${anchorId}`, { replace: true });
+    const el = document.getElementById(anchorId);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const renderLink = (item: NavItemConfig) => {
     const active = isActiveItem(item);
     const badge = getBadge(item);
+
+    if (isPlatformMode && item.anchorId) {
+      return (
+        <button
+          key={item.id}
+          type="button"
+          onClick={() => handlePlatformAnchor(item.anchorId!)}
+          title={isCollapsed ? item.label : undefined}
+          aria-current={active ? 'page' : undefined}
+          className={`w-full flex items-center gap-3 px-3 py-2 rounded font-label text-label-md transition-colors whitespace-nowrap cursor-pointer ${
+            isCollapsed ? 'justify-center px-0' : ''
+          } ${
+            active
+              ? 'bg-primary text-on-primary shadow-sm'
+              : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+          }`}
+        >
+          <Icon name={item.icon} className="text-[20px] shrink-0" />
+          {!isCollapsed && <span className="truncate flex-1 text-left">{item.label}</span>}
+        </button>
+      );
+    }
+
     return (
       <NavLink
         key={item.id}
@@ -97,6 +172,14 @@ export function Sidebar({ collapsed, onToggleCollapse, mobile = false, onCloseMo
     );
   };
 
+  const brandSubtitle = isPlatformMode
+    ? 'Super Admin Console'
+    : effectiveRole
+    ? ROLE_LABELS[effectiveRole]
+    : 'Meridian Learn';
+
+  const profileCardUser = isPlatformMode ? authenticatedUser : effectiveUser;
+
   return (
     <div className="flex flex-col justify-between h-full">
       <div className="flex flex-col gap-6 overflow-y-auto">
@@ -108,7 +191,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobile = false, onCloseMo
           <button
             type="button"
             onClick={() => {
-              navigate('/');
+              navigate(isPlatformMode ? '/platform' : '/');
               if (mobile) onCloseMobile?.();
             }}
             className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
@@ -122,7 +205,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobile = false, onCloseMo
                   Meridian Learn
                 </span>
                 <span className="block font-body text-[12px] text-on-surface-variant truncate">
-                  {ROLE_LABELS[role]}
+                  {brandSubtitle}
                 </span>
               </div>
             )}
@@ -155,10 +238,13 @@ export function Sidebar({ collapsed, onToggleCollapse, mobile = false, onCloseMo
           )}
         </div>
 
-        <nav aria-label="Primary navigation" className="flex flex-col gap-1">
+        <nav
+          aria-label={isPlatformMode ? 'Platform navigation' : 'Primary navigation'}
+          className="flex flex-col gap-1"
+        >
           {!isCollapsed && (
             <span className="px-3 pb-1 font-label text-[11px] uppercase tracking-wider text-on-surface-variant">
-              Workspace
+              {isPlatformMode ? 'Platform' : 'Workspace'}
             </span>
           )}
           {workspaceItems.map(renderLink)}
@@ -176,8 +262,25 @@ export function Sidebar({ collapsed, onToggleCollapse, mobile = false, onCloseMo
         )}
       </div>
 
-      <div className="pt-4 border-t border-outline-variant flex flex-col gap-1">
+      <div className="pt-4 border-t border-outline-variant flex flex-col gap-2">
+        {isPlatformMode && profileCardUser && !isCollapsed && (
+          <div className="px-3 py-2 rounded bg-surface-container-low/70 flex items-center gap-2.5">
+            <span className="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-[11px] flex items-center justify-center shrink-0">
+              {profileCardUser.initials}
+            </span>
+            <div className="min-w-0">
+              <p className="font-label text-label-sm text-on-surface truncate">
+                {profileCardUser.name}
+              </p>
+              <p className="font-body text-[11px] text-on-surface-variant truncate">
+                {profileCardUser.email}
+              </p>
+            </div>
+          </div>
+        )}
+
         {footerItems.map(renderLink)}
+
         <button
           type="button"
           onClick={() => {
