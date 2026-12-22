@@ -150,19 +150,16 @@ export function Landing() {
         <section id="roles" className="bg-surface-container-low/50 border-t border-outline-variant py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { role: 'Admin', name: 'Sana Tiwari', email: 'sana@meridian.io', icon: 'admin_panel_settings', desc: 'Manage courses, team members, invitations, analytics, and AI usage budgets.' },
-              { role: 'Trainer', name: 'Rohan Mehta', email: 'rohan@nisum.com', icon: 'co_present', desc: 'Upload materials, generate quizzes, grade submissions, and inspect AI quality runs.' },
-              { role: 'Learner', name: 'Asha Kulkarni', email: 'asha@nisum.com', icon: 'school', desc: 'Complete lessons, take quizzes, submit assignments, track weak topics, and chat with AI Tutor.' },
+              { role: 'Admin', name: 'Sana Tiwari', icon: 'admin_panel_settings', desc: 'Manage courses, team members, invitations, analytics, and AI usage budgets.' },
+              { role: 'Trainer', name: 'Rohan Mehta', icon: 'co_present', desc: 'Upload materials, generate quizzes, grade submissions, and inspect AI quality runs.' },
+              { role: 'Learner', name: 'Asha Kulkarni', icon: 'school', desc: 'Complete lessons, take quizzes, submit assignments, track weak topics, and chat with AI Tutor.' },
             ].map((item) => (
               <article key={item.role} className="bg-surface-container-lowest border border-outline-variant rounded-md p-6 flex flex-col gap-3">
                 <div className="flex items-center gap-2.5">
                   <span className="w-9 h-9 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center">
                     <Icon name={item.icon} className="text-[20px]" />
                   </span>
-                  <div>
-                    <h3 className="font-title text-title-md text-on-surface">{item.role} Portal</h3>
-                    <p className="font-mono text-mono-sm text-on-surface-variant">{item.email}</p>
-                  </div>
+                  <h3 className="font-title text-title-md text-on-surface">{item.role} Portal</h3>
                 </div>
                 <p className="font-body text-body-sm text-on-surface-variant flex-1">{item.desc}</p>
                 <Link to="/login" className="font-label text-label-md text-primary hover:underline inline-flex items-center gap-1">
@@ -174,8 +171,54 @@ export function Landing() {
         </section>
       </main>
 
-      <footer className="border-t border-outline-variant bg-surface-container-lowest py-6 px-4 text-center font-body text-body-sm text-on-surface-variant">
-        Meridian Learn · Unified AI Learning &amp; Quiz Platform
+      <footer className="border-t border-outline-variant bg-surface-container-lowest">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-5 flex flex-col gap-3">
+              <Link to="/welcome" className="inline-flex items-center gap-2.5 self-start">
+                <span className="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+                  <Icon name="school" className="text-[20px]" />
+                </span>
+                <span className="font-headline text-headline-sm text-on-surface">Meridian Learn</span>
+              </Link>
+              <p className="font-body text-body-sm text-on-surface-variant max-w-sm">
+                Unified AI learning and quiz platform for organisation admins, trainers, and learners—built around grounded, citation-backed AI.
+              </p>
+            </div>
+
+            <div className="lg:col-span-2 flex flex-col gap-3">
+              <h3 className="font-label text-label-md text-on-surface">Platform</h3>
+              <ul className="flex flex-col gap-2 font-body text-body-sm text-on-surface-variant">
+                <li><a href="#features" className="hover:text-primary">Features</a></li>
+                <li><a href="#roles" className="hover:text-primary">Roles</a></li>
+                <li><Link to="/invite/inv-demo-learner-2026" className="hover:text-primary">Accept Invite</Link></li>
+              </ul>
+            </div>
+
+            <div className="lg:col-span-2 flex flex-col gap-3">
+              <h3 className="font-label text-label-md text-on-surface">Portals</h3>
+              <ul className="flex flex-col gap-2 font-body text-body-sm text-on-surface-variant">
+                <li><Link to="/login" className="hover:text-primary">Admin Portal</Link></li>
+                <li><Link to="/login" className="hover:text-primary">Trainer Portal</Link></li>
+                <li><Link to="/login" className="hover:text-primary">Learner Portal</Link></li>
+              </ul>
+            </div>
+
+            <div className="lg:col-span-3 flex flex-col gap-3">
+              <h3 className="font-label text-label-md text-on-surface">Get Started</h3>
+              <ul className="flex flex-col gap-2 font-body text-body-sm text-on-surface-variant">
+                <li><Link to="/login" className="hover:text-primary">Log in to workspace</Link></li>
+                <li><Link to="/signup" className="hover:text-primary">Create workspace account</Link></li>
+                <li><a href="#" className="hover:text-primary">Back to top</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-10 pt-6 border-t border-outline-variant flex flex-col sm:flex-row items-center justify-between gap-3 font-body text-body-sm text-on-surface-variant">
+            <p>&copy; {new Date().getFullYear()} Meridian Learn. All rights reserved.</p>
+            <p>Unified AI Learning &amp; Quiz Platform</p>
+          </div>
+        </div>
       </footer>
     </div>
   );
