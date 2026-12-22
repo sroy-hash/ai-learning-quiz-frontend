@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { Icon } from '@/components/common/Icon';
 import { useAuth } from '@/context/AuthContext';
-import type { UserRole } from '@/types';
 
 export function Signup() {
   const { signup } = useAuth();
@@ -12,12 +11,11 @@ export function Signup() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<UserRole>('learner');
   const [error, setError] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const res = signup(fullName, email, password, role);
+    const res = signup(fullName, email, password);
     if (!res.ok) {
       setError(res.error ?? 'Unable to create account.');
       return;
@@ -72,21 +70,6 @@ export function Signup() {
               placeholder="priya@company.com"
               className="w-full rounded border border-outline-variant bg-surface/75 px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
             />
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label htmlFor="signup-role" className="font-label text-label-md text-on-surface">Workspace role</label>
-            <select
-              id="signup-role"
-              name="role"
-              value={role}
-              onChange={(e) => setRole(e.target.value as UserRole)}
-              className="w-full rounded border border-outline-variant bg-surface/75 px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
-            >
-              <option value="learner">Learner</option>
-              <option value="trainer">Trainer</option>
-              <option value="admin">Admin</option>
-            </select>
           </div>
 
           <div className="flex flex-col gap-1">
