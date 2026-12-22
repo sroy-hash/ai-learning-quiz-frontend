@@ -4,7 +4,6 @@ import { AuthLayout } from '@/layouts/AuthLayout';
 import { Icon } from '@/components/common/Icon';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
-import { DEMO_ACCOUNTS } from '@/services/authService';
 
 export function Login() {
   const { login } = useAuth();
@@ -46,18 +45,6 @@ export function Login() {
       from === '/login' || from === '/signup' || from === '/platform' ? '/' : from,
       { replace: true }
     );
-  };
-
-  const quickLogin = (demoEmail: string, demoPassword: string) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
-    const res = login(demoEmail, demoPassword);
-    if (!res.ok) {
-      setError(res.error ?? 'Unable to log in.');
-      return;
-    }
-    setError('');
-    navigate(res.redirectTo ?? '/', { replace: true });
   };
 
   return (
@@ -156,31 +143,6 @@ export function Login() {
             </button>
           )}
         </form>
-
-        {!forgotMode && (
-          <div className="pt-4 border-t border-outline-variant flex flex-col gap-2.5">
-            <p className="font-label text-label-sm text-on-surface-variant">
-              Quick demo sign-in (password: <code className="font-mono">password123</code>)
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.id}
-                  type="button"
-                  onClick={() => quickLogin(acc.email, acc.password)}
-                  className="rounded border border-outline-variant bg-surface-container-low/60 hover:bg-primary-container hover:border-primary px-2 py-2 text-center cursor-pointer"
-                >
-                  <span className="block font-label text-label-sm text-on-surface truncate">
-                    {acc.label}
-                  </span>
-                  <span className="block font-body text-[11px] text-on-surface-variant truncate">
-                    {acc.isSuperAdmin ? 'Platform' : acc.name.split(' ')[0]}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
 
         <p className="text-center font-body text-body-sm text-on-surface-variant">
           New to Meridian Learn?{' '}
