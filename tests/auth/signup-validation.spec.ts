@@ -75,6 +75,8 @@ test.describe('Signup Validation', () => {
     await page.locator('#signup-email').fill('newlearner@example.com');
     await page.locator('#signup-password').fill('password123');
 
+    await expect(page.locator('#signup-role')).toHaveValue('learner');
+
     await page.getByRole('button', { name: 'Create account' }).click();
 
     await expect(page).toHaveURL('/');
@@ -89,6 +91,8 @@ test.describe('Signup Validation', () => {
     await page.locator('#signup-password').fill('password123');
     await page.locator('#signup-role').selectOption('trainer');
 
+    await expect(page.locator('#signup-role')).toHaveValue('trainer');
+
     await page.getByRole('button', { name: 'Create account' }).click();
 
     await expect(page).toHaveURL('/');
@@ -102,6 +106,43 @@ test.describe('Signup Validation', () => {
     await page.locator('#signup-email').fill('newadmin@example.com');
     await page.locator('#signup-password').fill('password123');
     await page.locator('#signup-role').selectOption('admin');
+
+    await expect(page.locator('#signup-role')).toHaveValue('admin');
+
+    await page.getByRole('button', { name: 'Create account' }).click();
+
+    await expect(page).toHaveURL('/');
+    await expect(
+      page.getByRole('button', { name: 'Open profile menu' })
+    ).toBeVisible();
+  });
+
+  test('should keep the password hidden by default', async ({ page }) => {
+    await expect(page.locator('#signup-password')).toHaveAttribute(
+      'type',
+      'password'
+    );
+  });
+
+  test('should allow the user to change the workspace role', async ({ page }) => {
+    const roleSelect = page.locator('#signup-role');
+
+    await expect(roleSelect).toHaveValue('learner');
+
+    await roleSelect.selectOption('trainer');
+    await expect(roleSelect).toHaveValue('trainer');
+
+    await roleSelect.selectOption('admin');
+    await expect(roleSelect).toHaveValue('admin');
+
+    await roleSelect.selectOption('learner');
+    await expect(roleSelect).toHaveValue('learner');
+  });
+
+  test('should trim the full name and normalize the email address', async ({ page }) => {
+    await page.locator('#signup-name').fill('  Trimmed User  ');
+    await page.locator('#signup-email').fill('  NEWUSER@example.com  ');
+    await page.locator('#signup-password').fill('password123');
 
     await page.getByRole('button', { name: 'Create account' }).click();
 

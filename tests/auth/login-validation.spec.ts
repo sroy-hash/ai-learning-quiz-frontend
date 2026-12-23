@@ -65,6 +65,42 @@ test.describe('Login Validation', () => {
     await expect(page.locator('#login-password')).toHaveCount(0);
   });
 
+  test('should display an error for an invalid password reset email', async ({ page }) => {
+    await page.getByRole('button', { name: 'Forgot password?' }).click();
+
+    await page.getByLabel('Work email').fill('invalid-email');
+
+    await page.getByRole('button', { name: 'Send reset link' }).click();
+
+    await expect(
+      page.getByRole('alert').locator('p')
+    ).toHaveText('Enter a valid work email address.');
+
+    await expect(
+      page.getByRole('heading', { name: 'Reset your password' })
+    ).toBeVisible();
+  });
+
+  test('should show a success message after submitting a valid password reset email', async ({ page }) => {
+    const email = 'sana@meridian.io';
+
+    await page.getByRole('button', { name: 'Forgot password?' }).click();
+
+    await page.getByLabel('Work email').fill(email);
+
+    await page.getByRole('button', { name: 'Send reset link' }).click();
+
+    await expect(
+      page.getByText(`Password reset instructions sent to ${email}.`)
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('heading', { name: 'Welcome back' })
+    ).toBeVisible();
+
+    await expect(page.locator('#login-password')).toBeVisible();
+  });
+
   test('should return to login mode from password reset mode', async ({ page }) => {
     await page.getByRole('button', { name: 'Forgot password?' }).click();
 
