@@ -12,7 +12,6 @@ test.describe('Learner Quiz Result', () => {
     await page.goto('/attempts/attempt-week3');
   });
 
-  
   test('should display the quiz result summary', async ({ page }) => {
     await expect(
       page.getByRole('heading', {
@@ -29,7 +28,6 @@ test.describe('Learner Quiz Result', () => {
     await expect(page.getByText(/Dec 15, 2026/)).toBeVisible();
     await expect(page.getByText(/12m 40s/)).toBeVisible();
   });
-
 
   test('should display the question-by-question review section', async ({ page }) => {
     await expect(
@@ -129,6 +127,40 @@ test.describe('Learner Quiz Result', () => {
     ).toBeVisible();
 
     await expect(page.getByText('100%', { exact: true })).toBeVisible();
+
+    await expect(
+      page.getByRole('heading', { name: 'Question-by-Question Review' })
+    ).not.toBeVisible();
+  });
+});
+
+test.describe('Learner Low Score Quiz Result', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/login');
+    await page.getByLabel('Work email').fill('vikram@nisum.com');
+    await page.locator('#login-password').fill('password123');
+    await page.getByRole('button', { name: 'Log in' }).click();
+
+    await expect(page).toHaveURL('/');
+    await page.goto('/attempts/attempt-v-1');
+  });
+
+  test('should display the low score with warning styling', async ({ page }) => {
+    await expect(
+      page.getByRole('heading', {
+        name: 'Week 3 Quiz — AsyncIO & Concurrency',
+      })
+    ).toBeVisible();
+
+    await expect(
+      page.getByText('Needs Review', { exact: true })
+    ).toBeVisible();
+
+    await expect(
+      page.getByText('60%', { exact: true })
+    ).toHaveClass(/text-warning/);
+
+    await expect(page.getByText('3 / 5 correct')).toBeVisible();
 
     await expect(
       page.getByRole('heading', { name: 'Question-by-Question Review' })

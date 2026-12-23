@@ -1,3 +1,4 @@
+
 import { test, expect } from '@playwright/test';
 
 test.describe('Learner Quizzes', () => {
@@ -46,6 +47,10 @@ test.describe('Learner Quizzes', () => {
     await expect(
       page.getByText('Week 4 Tool Calling Check')
     ).toHaveCount(0);
+  });
+
+  test('should display the correct number of published quiz cards', async ({ page }) => {
+    await expect(page.locator('article')).toHaveCount(3);
   });
 
   test('should display the course associated with each quiz', async ({ page }) => {
@@ -135,5 +140,15 @@ test.describe('Learner Quizzes', () => {
     await ragCard.getByRole('link', { name: 'Take Quiz' }).click();
 
     await expect(page).toHaveURL('/quizzes/q-rag-1/take');
+  });
+
+  test('should navigate to previous attempt details when the last score is clicked', async ({ page }) => {
+    const week3Card = page.locator('article').filter({
+      hasText: 'Week 3 Quiz — AsyncIO & Concurrency',
+    });
+
+    await week3Card.getByRole('link', { name: 'Last Score: 80%' }).click();
+
+    await expect(page).toHaveURL(/\/attempts\/[^/]+$/);
   });
 });

@@ -156,6 +156,65 @@ test.describe('Learner Settings', () => {
     ).toHaveValue('Asha Updated');
   });
 
+  test('should persist all updated preferences when reopening settings', async ({ page }) => {
+    await page.getByLabel('Full Name').fill('Asha Preference Test');
+
+    const goal = page.locator('#ls-goal');
+    await goal.focus();
+    await goal.press('ArrowRight');
+
+    const reminders = page.getByLabel(
+      'Assignment & quiz deadline reminders'
+    );
+
+    const autosave = page.getByLabel(
+      'Autosave quiz answers locally while attempting'
+    );
+
+    await reminders.uncheck();
+    await autosave.uncheck();
+
+    await page.getByRole('button', {
+      name: 'Save preferences',
+    }).click();
+
+    await page.goto('/');
+    await page.goto('/settings');
+
+    await expect(
+      page.getByLabel('Full Name')
+    ).toHaveValue('Asha Preference Test');
+
+    await expect(page.locator('#ls-goal')).toHaveValue('6');
+    await expect(reminders).not.toBeChecked();
+    await expect(autosave).not.toBeChecked();
+  });
+
+  test('should not persist unsaved changes when reopening settings', async ({ page }) => {
+    await page.getByLabel('Full Name').fill('Unsaved Name');
+
+    const goal = page.locator('#ls-goal');
+    await goal.focus();
+    await goal.press('ArrowRight');
+
+    await page.getByLabel(
+      'Assignment & quiz deadline reminders'
+    ).uncheck();
+
+    await page.goto('/');
+    await page.goto('/settings');
+
+    await expect(
+      page.getByLabel('Full Name')
+    ).toHaveValue('Asha Kulkarni');
+
+    await expect(page.locator('#ls-goal')).toHaveValue('5');
+
+    await expect(
+      page.getByLabel('Assignment & quiz deadline reminders')
+    ).toBeChecked();
+  });
+
   test('should display the Save preferences button', async ({ page }) => {
     await expect(
       page.getByRole('button', { name: 'Save preferences' })
@@ -164,5 +223,74 @@ test.describe('Learner Settings', () => {
     await expect(
       page.getByRole('button', { name: 'Save preferences' })
     ).toBeEnabled();
+  });
+});
+
+test.describe('Learner Settings in Super Admin Read-only View As', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+
+    await page.goto('/login');
+
+    await page.getByLabel('Work email').fill('superadmin@meridian.io');
+    await page.locator('#login-password').fill('password123');
+    await page.getByRole('button', { name: 'Log in' }).click();
+
+    await expect(page).toHaveURL('/platform');
+
+    await page.locator('#platform-account-search').fill('asha@nisum.com');
+
+    const row = page
+      .locator('#accounts tbody tr')
+      .filter({ hasText: 'asha@nisum.com' });
+
+    await expect(row).toBeVisible();
+
+    await row.getByRole('button', { name: 'View As' }).click();
+
+    const dialog = page.getByRole('dialog');
+
+    await expect(dialog).toBeVisible();
+
+    await dialog
+      .getByRole('button', { name: /Nisum Consulting Pvt Ltd/ })
+      .click();
+
+    await expect(page).toHaveURL('/');
+
+    await expect(
+      page.getByText('Viewing Asha Kulkarni as learner (read-only).')
+    ).toBeVisible();
+
+    await page.goto('/settings');
+  });
+
+  test('should disable saving preferences in read-only mode', async ({ page }) => {
+    await expect(
+      page.getByRole('heading', { name: 'Learner Settings' })
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('button', { name: 'Save preferences' })
+    ).toBeDisabled();
+  });
+
+  test('should not persist settings changes in read-only mode', async ({ page }) => {
+    await page.getByLabel('Full Name').fill('Read-only Test');
+
+    await expect(
+      page.getByLabel('Full Name')
+    ).toHaveValue('Read-only Test');
+
+    await expect(
+      page.getByRole('button', { name: 'Save preferences' })
+    ).toBeDisabled();
+
+    await page.goto('/');
+    await page.goto('/settings');
+
+    await expect(
+      page.getByLabel('Full Name')
+    ).toHaveValue('Asha Kulkarni');
   });
 });

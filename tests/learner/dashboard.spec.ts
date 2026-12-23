@@ -1,3 +1,4 @@
+
 import { test, expect } from '@playwright/test';
 
 test.describe('Learner Dashboard', () => {
@@ -114,5 +115,51 @@ test.describe('Learner Dashboard', () => {
     await expect(
       page.getByText('Complete 2 more sessions to hit your target!')
     ).toBeVisible();
+  });
+
+  test('should navigate to courses from the enrolled courses KPI', async ({ page }) => {
+    const coursesCard = page
+      .locator('a[href="/courses"]')
+      .filter({ hasText: 'Enrolled Courses' });
+
+    await coursesCard.click();
+    await expect(page).toHaveURL('/courses');
+  });
+
+  test('should navigate to assignments from the pending assignments KPI', async ({ page }) => {
+    const assignmentsCard = page
+      .locator('a[href="/courses/c1/assignments"]')
+      .filter({ hasText: 'Pending Assignments' });
+
+    await assignmentsCard.click();
+    await expect(page).toHaveURL('/courses/c1/assignments');
+  });
+
+  test('should navigate to quizzes from the quiz average KPI', async ({ page }) => {
+    const quizCard = page
+      .locator('a[href="/quizzes"]')
+      .filter({ hasText: 'Quiz Average' });
+
+    await quizCard.click();
+    await expect(page).toHaveURL('/quizzes');
+  });
+
+  test('should navigate to progress from the weak topics KPI', async ({ page }) => {
+    const weakTopicsCard = page
+      .locator('a[href="/progress"]')
+      .filter({ hasText: 'Weak Topics to Review' });
+
+    await weakTopicsCard.click();
+    await expect(page).toHaveURL('/progress');
+  });
+
+  test('should navigate to the AI Tutor from the top action button', async ({ page }) => {
+    await page.getByRole('link', { name: 'Ask AI Tutor' }).click();
+    await expect(page).toHaveURL('/courses/c1/tutor');
+  });
+
+  test('should navigate to the next quiz from the top action button', async ({ page }) => {
+    await page.getByRole('link', { name: 'Take Next Quiz' }).click();
+    await expect(page).toHaveURL('/quizzes/q-week3/take');
   });
 });

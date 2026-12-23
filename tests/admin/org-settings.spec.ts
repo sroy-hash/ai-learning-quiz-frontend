@@ -62,6 +62,48 @@ test.describe('Admin Organisation Settings', () => {
     ).toBeVisible();
   });
 
+  test('persist updated organisation display name after refresh', async ({ page }) => {
+    const nameField = page.getByLabel('Organisation Display Name');
+    const updatedName = 'Persistent Test Workspace';
+
+    await nameField.fill(updatedName);
+    await page.getByRole('button', { name: 'Save changes' }).click();
+
+    await page.reload();
+
+    await expect(
+      page.getByLabel('Organisation Display Name')
+    ).toHaveValue(updatedName);
+  });
+
+  test('keep existing organisation name when saving an empty name', async ({ page }) => {
+    const nameField = page.getByLabel('Organisation Display Name');
+    const originalName = await nameField.inputValue();
+
+    await nameField.fill('   ');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+
+    await page.reload();
+
+    await expect(
+      page.getByLabel('Organisation Display Name')
+    ).toHaveValue(originalName);
+  });
+
+  test('restore original organisation name after resetting demo data', async ({ page }) => {
+    const nameField = page.getByLabel('Organisation Display Name');
+    const originalName = await nameField.inputValue();
+
+    await nameField.fill('Temporary Workspace Name');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+
+    await page.getByRole('button', { name: 'Reset demo data' }).click();
+
+    await expect(
+      page.getByLabel('Organisation Display Name')
+    ).toHaveValue(originalName);
+  });
+
   test('display Reset Demo Workspace Data section', async ({ page }) => {
     await expect(
       page.getByRole('heading', { name: 'Reset Demo Workspace Data' })

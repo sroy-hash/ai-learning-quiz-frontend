@@ -152,31 +152,46 @@ test.describe('Learner AI Tutor', () => {
   });
 
   test('should mark an assistant response as helpful', async ({ page }) => {
-    await page.getByRole('button', {
+    const helpfulButton = page.getByRole('button', {
       name: 'Helpful',
       exact: true,
-    }).click();
+    }).first();
 
-    await expect(
-      page.getByRole('button', {
-        name: 'Helpful',
-        exact: true,
-      })
-    ).toBeVisible();
+    await helpfulButton.click();
+
+    await expect(helpfulButton).toHaveClass(/text-success/);
   });
 
   test('should mark an assistant response as not helpful', async ({ page }) => {
-    await page.getByRole('button', {
+    const notHelpfulButton = page.getByRole('button', {
       name: 'Not helpful',
       exact: true,
-    }).click();
+    }).first();
 
-    await expect(
-      page.getByRole('button', {
-        name: 'Not helpful',
-        exact: true,
-      })
-    ).toBeVisible();
+    await notHelpfulButton.click();
+
+    await expect(notHelpfulButton).toHaveClass(/text-error/);
+  });
+
+  test('should allow changing feedback from helpful to not helpful', async ({ page }) => {
+    const helpfulButton = page.getByRole('button', {
+      name: 'Helpful',
+      exact: true,
+    }).first();
+
+    const notHelpfulButton = page.getByRole('button', {
+      name: 'Not helpful',
+      exact: true,
+    }).first();
+
+    await helpfulButton.click();
+
+    await expect(helpfulButton).toHaveClass(/text-success/);
+
+    await notHelpfulButton.click();
+
+    await expect(notHelpfulButton).toHaveClass(/text-error/);
+    await expect(helpfulButton).not.toHaveClass(/text-success/);
   });
 
   test('should delete a conversation', async ({ page }) => {
@@ -219,5 +234,74 @@ test.describe('Learner AI Tutor', () => {
     await expect(
       page.locator('form button[type="submit"]')
     ).toBeDisabled();
+  });
+});
+
+test.describe('AI Tutor in Super Admin Read-only View As', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+
+    await page.goto('/login');
+
+    await page.getByLabel('Work email').fill('superadmin@meridian.io');
+    await page.locator('#login-password').fill('password123');
+    await page.getByRole('button', { name: 'Log in' }).click();
+
+    await expect(page).toHaveURL('/platform');
+
+    await page.locator('#platform-account-search').fill('asha@nisum.com');
+
+    const row = page
+      .locator('#accounts tbody tr')
+      .filter({ hasText: 'asha@nisum.com' });
+
+    await expect(row).toBeVisible();
+
+    await row.getByRole('button', { name: 'View As' }).click();
+
+    const dialog = page.getByRole('dialog');
+
+    await expect(dialog).toBeVisible();
+
+    await dialog
+      .getByRole('button', { name: /Nisum Consulting Pvt Ltd/ })
+      .click();
+
+    await expect(page).toHaveURL('/');
+
+    await expect(
+      page.getByText('Viewing Asha Kulkarni as learner (read-only).')
+    ).toBeVisible();
+
+    await page.goto('/courses/c1/tutor');
+  });
+
+  test('should disable AI Tutor messaging in read-only mode', async ({ page }) => {
+    const input = page.getByLabel('Ask AI Tutor a question');
+    const sendButton = page.locator('form button[type="submit"]');
+
+    await expect(input).toBeDisabled();
+    await expect(sendButton).toBeDisabled();
+
+    await expect(input).toHaveAttribute(
+      'placeholder',
+      'Read-only View As mode: messaging disabled'
+    );
+  });
+
+  test('should prevent creating a new chat in read-only mode', async ({ page }) => {
+    await expect(
+      page.getByText('TaskGroup vs asyncio.gather()')
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'New Chat' }).click();
+
+    await expect(
+      page.getByText('TaskGroup vs asyncio.gather()')
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('heading', { name: /Ask anything about/ })
+    ).not.toBeVisible();
   });
 });

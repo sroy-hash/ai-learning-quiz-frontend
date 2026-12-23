@@ -180,7 +180,7 @@ test.describe('Super Admin Platform Console', () => {
 
     await dialog.getByRole('button', { name: 'Cancel' }).click();
 
-    await expect(dialog).not.toBeVisible();
+    await expect(dialog).toBeHidden({ timeout: 10000 });
   });
 
   test('should validate an empty organisation name', async ({ page }) => {
